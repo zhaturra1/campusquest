@@ -13,13 +13,26 @@ use Illuminate\Http\Request;
  */
 class SubmissionController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $missions = Mission::where('is_active', true)->get();
+        $missions = Mission::where('is_active', true)->orderByDesc('xp_reward')->get();
         $submissions = Submission::with(['user', 'mission'])->latest()->get();
         $students = User::where('role', 'mahasiswa')->get();
 
-        return view('submissions.index', compact('missions', 'submissions', 'students'));
+        $registeredIds = array_map('intval', (array) $request->session()->get('registered_mission_ids', []));
+        $requestedMissionId = (int) $request->query('mission_id', 0);
+
+        $selectedMission = $requestedMissionId > 0
+            ? $missions->firstWhere('id', $requestedMissionId)
+            : null;
+
+        if (! $selectedMission && ! empty($registeredIds)) {
+            $selectedMission = $missions->firstWhere('id', end($registeredIds));
+        }
+
+        $selectedMission ??= $missions->first();
+
+        return view('submissions.index', compact('missions', 'submissions', 'students', 'selectedMission', 'registeredIds'));
     }
 
     public function store(Request $request)
@@ -27,6 +40,7 @@ class SubmissionController extends Controller
         $validated = $request->validate([
             'mission_id' => 'required|exists:missions,id',
             'user_id' => 'nullable|exists:users,id',
+            'participation_role' => 'nullable|string|max:60',
             'proof_file_name' => 'nullable|string|max:255',
             'notes' => 'nullable|string|max:500',
         ]);
@@ -35,11 +49,21 @@ class SubmissionController extends Controller
             ? User::find($validated['user_id'])
             : User::where('role', 'mahasiswa')->first();
 
+        $baseNotes = trim((string) ($validated['notes'] ?? ''));
+        $rolePrefix = ! empty($validated['participation_role']) ? "[Peran: {$validated['participation_role']}]" : '';
+        if ($baseNotes === '') {
+            $finalNotes = $rolePrefix !== '' ? $rolePrefix : 'Pengajuan bukti partisipasi mahasiswa.';
+        } else {
+            $finalNotes = ($rolePrefix !== '' && ! str_starts_with($baseNotes, '[Peran:'))
+                ? "{$rolePrefix} {$baseNotes}"
+                : $baseNotes;
+        }
+
         Submission::create([
             'user_id' => $student ? $student->id : 1,
             'mission_id' => $validated['mission_id'],
             'proof_file' => $validated['proof_file_name'] ?? 'Sertifikat_Kegiatan_TelU.pdf',
-            'notes' => $validated['notes'] ?? 'Pengajuan bukti partisipasi mahasiswa.',
+            'notes' => $finalNotes,
             'status' => 'Menunggu',
         ]);
 
