@@ -1,524 +1,537 @@
 @extends('layouts.app')
 
-@section('title', 'Manajemen Tim & Kolaborasi | CampusQuest')
+@section('title', 'Tim & Kolaborasi | CampusQuest')
 
 @section('content')
 @php
-    $primaryTeam = $teams->first();
-    $otherTeams = $teams->slice(1);
-    $totalTeamXp = $teams->sum('total_xp');
-    $recommendStudent = $students->firstWhere('nim', '103032400123') ?? $students->last();
+    $toHandle = fn ($user) => '@' . strtolower(explode('@', (string) ($user->email ?? 'mahasiswa'))[0]);
+    $initials = fn (string $name) => collect(explode(' ', $name))->filter()->map(fn ($w) => strtoupper(substr($w, 0, 1)))->take(2)->implode('');
+    $activeTeam = $primaryTeam ?? $teams->first();
+    $currentHandle = $currentPic ? $toHandle($currentPic) : '@anggita';
+    $initialTab = (request()->has('team_id') || session('success') || $errors->any()) ? 'tim' : 'komunitas';
 @endphp
 
-<div class="flex flex-col w-full">
-    <div role="status" aria-live="polite" class="fixed bottom-8 right-8 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none" id="toast-notification">
-        <div class="flex items-center gap-3 px-5 py-3.5 bg-surface-card rounded-full shadow-lg border border-border-subtle">
-            <div class="w-8 h-8 rounded-full bg-badge-emerald/15 flex items-center justify-center text-badge-emerald">
-                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
+<div class="flex flex-col w-full pb-12 gap-6">
+    <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+        <div class="space-y-1">
+            <h1 class="font-headline-xl text-[28px] sm:text-[34px] leading-tight font-extrabold text-[#000B7F] tracking-tight">
+                Tim &amp; <span class="px-2.5 py-0.5 rounded-xl bg-[#CBF36A] text-[#143D2D]">Kolaborasi</span>
+            </h1>
+            <p class="font-body-md text-body-md text-text-muted">
+                Cari rekan lewat komunitas chat, bentuk tim, dan undang cukup dengan @username.
+            </p>
+        </div>
+
+        <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0">
+            <div class="inline-flex items-center p-1 rounded-full bg-[#EDF0FD] border border-[#C2CDFF] shrink-0" role="tablist" aria-label="Pilih Tab Kolaborasi">
+                <button type="button" role="tab" aria-selected="{{ $initialTab === 'komunitas' ? 'true' : 'false' }}" aria-controls="panel-komunitas" id="tab-komunitas"
+                    onclick="switchTeamsTab('komunitas')"
+                    class="tm-tab px-4 py-2 min-h-[40px] rounded-full font-label-md text-label-md font-semibold whitespace-nowrap {{ $initialTab === 'komunitas' ? 'bg-[#000B7F] text-[#FFFFFF]' : 'bg-transparent text-[#000B7F] hover:bg-white/70' }}">
+                    Komunitas Chat
+                </button>
+                <button type="button" role="tab" aria-selected="{{ $initialTab === 'tim' ? 'true' : 'false' }}" aria-controls="panel-tim" id="tab-tim"
+                    onclick="switchTeamsTab('tim')"
+                    class="tm-tab px-4 py-2 min-h-[40px] rounded-full font-label-md text-label-md font-semibold whitespace-nowrap inline-flex items-center gap-1.5 {{ $initialTab === 'tim' ? 'bg-[#000B7F] text-[#FFFFFF]' : 'bg-transparent text-[#000B7F] hover:bg-white/70' }}">
+                    <span>Tim Saya</span>
+                    <span class="px-1.5 py-0.5 rounded-full bg-[#CBF36A] text-[#143D2D] text-[11px] font-bold leading-none">{{ $teams->count() }}</span>
+                </button>
             </div>
-            <p class="font-label-md text-label-md text-text-primary" id="toast-message">Aksi berhasil dilakukan!</p>
+
+            <button type="button" onclick="toggleCreateTeamModal(true)" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] rounded-full bg-[#CBF36A] hover:bg-[#BCE853] text-[#143D2D] font-label-md text-label-md font-bold transition-colors whitespace-nowrap shrink-0">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">group_add</span>
+                <span>Buat Tim Baru</span>
+            </button>
         </div>
     </div>
 
-    <header class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-8">
-        <div class="max-w-2xl">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-pastel-lavender-start text-primary font-label-sm text-label-sm uppercase tracking-wider mb-2.5">
-                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">groups</span>
-                Modul Kolaborasi Multi-Disiplin • PIC: Anggita Cahyati Hidayat
-            </div>
-            <h1 class="font-headline-xl-mobile sm:text-headline-xl text-text-primary tracking-tight">Manajemen Tim &amp; Kolaborasi</h1>
-            <p class="font-body-lg text-body-lg text-text-muted mt-2">
-                Bentuk tim kolaborasi Kelompok 5, undang rekan mahasiswa via NIM, dan kerjakan misi bersama untuk melipatgandakan akumulasi XP kelompok.
-            </p>
-        </div>
-        <div class="flex flex-wrap items-center gap-3">
-            <button type="button" class="px-5 py-3 min-h-[44px] rounded-full bg-surface-card hover:bg-pastel-lavender-start text-text-primary font-label-lg text-label-lg shadow-xs transition-all flex items-center gap-2" onclick="focusInviteInput()">
-                <span class="material-symbols-outlined text-primary text-[20px]" aria-hidden="true">person_add</span>
-                <span>Undang Anggota via NIM</span>
-            </button>
-            <a href="{{ route('missions.index') }}" class="px-6 py-3 min-h-[44px] rounded-full bg-gradient-to-r from-primary-container to-secondary text-on-primary font-label-lg text-label-lg shadow-[0_4px_14px_rgba(0,71,187,0.25)] hover:opacity-95 transition-all flex items-center gap-2">
-                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">explore</span>
-                <span>Pilih Misi Kelompok</span>
-            </a>
-        </div>
-    </header>
-
     @if(session('success'))
-        <div role="alert" class="mb-6 p-4 rounded-2xl bg-badge-emerald/15 border border-badge-emerald/30 text-badge-emerald font-label-md text-label-md flex items-center gap-3">
-            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check_circle</span>
+        <div role="alert" class="px-4 py-3 rounded-2xl bg-[#CBF36A] text-[#143D2D] font-label-md text-label-md font-semibold flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
             <span>{{ session('success') }}</span>
         </div>
     @endif
 
-    <section class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-        <div class="bg-surface-card rounded-[24px] p-6 shadow-xs flex items-start justify-between relative overflow-hidden">
-            <div class="flex flex-col justify-between h-full">
-                <div>
-                    <span class="font-label-md text-label-md text-text-muted">Tim Aktif Kelompok 5</span>
-                    <h2 class="font-headline-lg text-headline-lg text-text-primary mt-1.5">{{ $teams->count() }} Tim Berjalan</h2>
-                </div>
-                <div class="mt-4 flex flex-wrap items-center gap-2">
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-pastel-lavender-start text-primary font-label-sm text-label-sm">
-                        <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
-                        {{ $students->count() }} Mahasiswa Terdaftar
-                    </span>
-                </div>
-            </div>
-            <div class="w-12 h-12 rounded-2xl bg-pastel-lavender-start text-primary flex items-center justify-center shadow-sm">
-                <span class="material-symbols-outlined text-[24px]" aria-hidden="true">diversity_3</span>
-            </div>
+    @if($errors->any())
+        <div role="alert" class="px-4 py-3 rounded-2xl bg-error-container text-on-error-container font-body-sm text-body-sm">
+            @foreach($errors->all() as $error)
+                <p>{{ $error }}</p>
+            @endforeach
         </div>
+    @endif
 
-        <div class="bg-surface-card rounded-[24px] p-6 shadow-xs flex items-start justify-between relative overflow-hidden">
-            <div class="flex flex-col justify-between h-full">
-                <div>
-                    <span class="font-label-md text-label-md text-text-muted">Akumulasi XP Tim</span>
-                    <div class="flex items-baseline gap-2 mt-1.5">
-                        <h2 class="font-headline-xl text-headline-xl text-text-primary">{{ number_format($totalTeamXp) }}</h2>
-                        <span class="font-label-md text-label-md text-primary font-bold">XP</span>
-                    </div>
-                </div>
-                <div class="mt-4 flex items-center gap-1.5 text-badge-emerald font-label-md text-label-md">
-                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">trending_up</span>
-                    <span>Data langsung dari tabel teams</span>
-                </div>
-            </div>
-            <div class="w-12 h-12 rounded-2xl bg-badge-emerald/10 text-badge-emerald flex items-center justify-center shadow-sm">
-                <span class="material-symbols-outlined text-[24px]" aria-hidden="true">workspace_premium</span>
-            </div>
-        </div>
-
-        <div class="bg-surface-card rounded-[24px] p-6 shadow-xs flex items-start justify-between relative overflow-hidden">
-            <div class="flex flex-col justify-between h-full">
-                <div>
-                    <span class="font-label-md text-label-md text-text-muted">Undangan Kolaborasi</span>
-                    <h2 class="font-headline-lg text-headline-lg text-text-primary mt-1.5">{{ ($pendingInvites ?? collect())->count() }} Permintaan</h2>
-                </div>
-                <div class="mt-4 flex items-center gap-2">
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full {{ ($pendingInvites ?? collect())->count() > 0 ? 'bg-secondary-fixed text-on-secondary-container' : 'bg-surface-sidebar text-text-muted' }} font-label-sm text-label-sm font-bold">
-                        {{ ($pendingInvites ?? collect())->count() > 0 ? 'Menunggu Respon Anda' : 'Tidak Ada Antrean' }}
-                    </span>
-                </div>
-            </div>
-            <div class="w-12 h-12 rounded-2xl bg-secondary-fixed text-on-secondary-container flex items-center justify-center shadow-sm">
-                <span class="material-symbols-outlined text-[24px]" aria-hidden="true">mark_email_unread</span>
-            </div>
-        </div>
-    </section>
-
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <div class="lg:col-span-8 flex flex-col gap-8">
-            @if($primaryTeam)
-            <section class="bg-surface-card rounded-[24px] p-6 sm:p-8 shadow-xs relative overflow-hidden">
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-border-subtle/50">
-                    <div class="flex items-center gap-4">
-                        <div class="w-16 h-16 p-[4px] rounded-full flex items-center justify-center shrink-0 shadow-[0px_8px_20px_-4px_rgba(0,71,187,0.3)]"
-                             style="background-image: linear-gradient(45deg, rgb(0, 11, 127) 0%, rgb(0, 150, 255) 100%);"
-                             aria-hidden="true">
-                            <div class="bg-white w-full h-full rounded-full flex items-center justify-center">
-                                <img src="{{ asset('/images/badges/role-crest-shield.svg') }}" alt="" width="32" height="32" class="w-8 h-8 object-contain" />
-                            </div>
-                        </div>
+    <div class="flex flex-col gap-6">
+        {{-- TAB 1 (FULL WIDTH): KOMUNITAS CHAT CARI REKAN TIM --}}
+        <section id="panel-komunitas" role="tabpanel" aria-labelledby="tab-komunitas" class="{{ $initialTab === 'komunitas' ? '' : 'hidden' }} w-full bg-surface-card border border-border-subtle rounded-[24px] flex flex-col overflow-hidden">
+            <div class="px-5 sm:px-6 pt-5 pb-4 border-b border-border-subtle space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-9 h-9 rounded-xl bg-[#000B7F] text-[#CBF36A] flex items-center justify-center shrink-0">
+                            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">forum</span>
+                        </span>
                         <div>
-                            <div class="flex items-center gap-2.5 flex-wrap">
-                                <h2 class="font-headline-lg text-headline-lg text-text-primary">{{ $primaryTeam->name }}</h2>
-                                <span class="px-3 py-1 rounded-full bg-pastel-lavender-start text-primary font-label-sm text-label-sm">
-                                    Tim Utama Kelompok 5
-                                </span>
-                            </div>
-                            <div class="flex flex-wrap items-center gap-3 text-text-muted font-body-sm text-body-sm mt-1">
-                                <span class="flex items-center gap-1 text-badge-emerald font-semibold">
-                                    <span class="w-2 h-2 rounded-full bg-badge-emerald"></span>
-                                    Status: Aktif
-                                </span>
-                                <span>•</span>
-                                <span>{{ $primaryTeam->members->count() }} Anggota Terdaftar</span>
-                                <span>•</span>
-                                <span>Ketua: {{ $primaryTeam->leader->name ?? 'Anggita Cahyati Hidayat' }}</span>
-                            </div>
+                            <h2 class="font-headline-sm text-headline-sm text-[#000B7F]">Komunitas Cari Tim</h2>
+                            <p class="font-body-sm text-[12px] text-text-muted">Diskusi kebutuhan role &amp; ajak gabung langsung</p>
                         </div>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <button type="button" aria-label="Salin Tautan Tim" class="w-11 h-11 rounded-full bg-surface-sidebar hover:bg-pastel-lavender-start text-on-surface-variant flex items-center justify-center transition-colors" onclick="triggerAction('Tautan kolaborasi {{ $primaryTeam->name }} disalin ke papan klip!')" title="Salin Tautan Tim">
-                            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">share</span>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#CBF36A] text-[#143D2D] font-label-sm text-[11px] font-bold">
+                        <span class="w-2 h-2 rounded-full bg-[#143D2D] animate-pulse"></span>
+                        {{ $students->count() }} Online
+                    </span>
+                </div>
+
+                <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5" role="tablist" aria-label="Filter Kategori Tim">
+                    @foreach(['Semua', 'Proyek & Lomba', 'Olahraga', 'E-Sport', 'Organisasi', 'Siap Gabung'] as $idx => $tag)
+                        <button type="button" role="tab" aria-selected="{{ $idx === 0 ? 'true' : 'false' }}"
+                            onclick="filterChatTag('{{ $tag }}', this)"
+                            class="chat-tag-btn px-3.5 py-1.5 min-h-[36px] rounded-full font-label-sm text-[12px] font-semibold shrink-0 {{ $idx === 0 ? 'bg-[#000B7F] text-[#FFFFFF]' : 'bg-[#EDF0FD] text-[#000B7F] hover:bg-[#C2CDFF]' }}">
+                            {{ $tag }}
                         </button>
-                    </div>
+                    @endforeach
                 </div>
+            </div>
 
-                <div class="mt-6 p-5 rounded-[20px] bg-gradient-to-r from-pastel-lavender-start to-pastel-lavender-end flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div class="flex items-start gap-3.5">
-                        <div class="w-10 h-10 rounded-full bg-surface-card flex items-center justify-center text-primary shadow-sm flex-shrink-0 mt-0.5">
-                            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">workspace_premium</span>
-                        </div>
-                        <div>
-                            <span class="font-label-sm text-label-sm text-primary uppercase tracking-wider font-bold">Misi Target Tim</span>
-                            <h3 class="font-headline-sm text-headline-sm text-text-primary mt-0.5">{{ $primaryTeam->quest_target }}</h3>
-                            <p class="font-body-sm text-body-sm text-text-muted mt-0.5">Kolaborasi lintas fakultas Telkom University</p>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-2.5 self-start md:self-auto flex-shrink-0">
-                        <div class="px-3.5 py-1.5 rounded-full bg-surface-card shadow-sm flex items-center gap-1.5 text-primary font-label-md text-label-md">
-                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">bolt</span>
-                            <span>{{ number_format($primaryTeam->total_xp) }} XP Tim</span>
-                        </div>
-                    </div>
+            <div id="communityChatMessages" class="p-5 sm:p-6 space-y-3.5 max-h-[440px] overflow-y-auto bg-[#FBFBFA]"></div>
+
+            <form id="communityChatForm" class="p-4 sm:p-5 bg-surface-card border-t border-border-subtle flex flex-col gap-2.5">
+                <div class="flex flex-wrap items-center gap-2">
+                    <label for="chatRoleTag" class="sr-only">Kategori Kegiatan</label>
+                    <select id="chatRoleTag" class="px-3 py-2 rounded-full bg-[#EDF0FD] text-[#000B7F] font-label-sm text-[12px] font-semibold cursor-pointer">
+                        <option value="Proyek & Lomba">Proyek &amp; Lomba</option>
+                        <option value="Olahraga">Olahraga</option>
+                        <option value="E-Sport">E-Sport</option>
+                        <option value="Organisasi">Organisasi</option>
+                        <option value="Siap Gabung">Siap Gabung</option>
+                    </select>
+                    <span class="font-body-sm text-[12px] text-text-muted">Mengirim sebagai <strong class="text-[#000B7F]">{{ $currentHandle }}</strong></span>
                 </div>
-
-                <div class="mt-8">
-                    <div class="flex items-center justify-between mb-3">
-                        <div>
-                            <h3 class="font-label-lg text-label-lg text-text-primary">Milestone Progres Bersama</h3>
-                            <p class="font-body-sm text-body-sm text-text-muted">Progres pengerjaan misi kelompok saat ini</p>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <span class="font-headline-sm text-headline-sm text-primary">{{ $primaryTeam->progress_percent }}%</span>
-                            <span class="font-label-md text-label-md text-text-muted">Selesai</span>
-                        </div>
-                    </div>
-                    <div class="w-full h-3 bg-surface-container rounded-full overflow-hidden mb-6 p-0.5" role="progressbar" aria-valuenow="{{ $primaryTeam->progress_percent }}" aria-valuemin="0" aria-valuemax="100" aria-label="Progres penyelesaian misi tim">
-                        <div class="h-full bg-gradient-to-r from-primary-container via-badge-violet to-secondary rounded-full transition-all duration-700" style="width: {{ $primaryTeam->progress_percent }}%;"></div>
-                    </div>
+                <div class="flex items-center gap-2">
+                    <label for="chatMessageInput" class="sr-only">Tulis pesan komunitas</label>
+                    <input id="chatMessageInput" type="text" required placeholder="Misal: Butuh 1 pemain futsal, roamer MLBB, atau developer proyek..." class="flex-1 px-4 py-2.5 min-h-[44px] rounded-full bg-surface-container-low font-body-sm text-body-sm text-text-primary placeholder:text-text-muted focus:bg-surface-card focus:ring-2 focus:ring-primary/25"/>
+                    <button type="submit" class="px-5 py-2.5 min-h-[44px] rounded-full bg-[#0047BB] hover:bg-[#000B7F] text-white font-label-md text-label-md font-semibold transition-colors inline-flex items-center gap-1.5 shrink-0">
+                        <span>Kirim</span>
+                        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">send</span>
+                    </button>
                 </div>
+            </form>
+        </section>
 
-                <div class="mt-6">
-                    <div class="flex items-center justify-between mb-4">
-                        <div>
-                            <h3 class="font-label-lg text-label-lg text-text-primary">Daftar Anggota Tim &amp; Kontribusi</h3>
-                            <p class="font-body-sm text-body-sm text-text-muted">Anggota resmi Kelompok 5 yang tergabung dalam {{ $primaryTeam->name }}</p>
+        {{-- TAB 2 (FULL SPOTLIGHT): TIM AKTIF + UNDANG @USERNAME & UNDANGAN MASUK --}}
+        <section id="panel-tim" role="tabpanel" aria-labelledby="tab-tim" class="{{ $initialTab === 'tim' ? '' : 'hidden' }} grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            @if($activeTeam)
+                <div class="lg:col-span-7 bg-surface-card border border-border-subtle rounded-[24px] p-5 sm:p-6 space-y-5">
+                    @if($teams->count() > 1)
+                        <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                            @foreach($teams as $t)
+                                <a href="{{ route('teams.index', ['team_id' => $t->id]) }}"
+                                   class="px-3.5 py-1.5 min-h-[36px] inline-flex items-center rounded-full font-label-sm text-[12px] font-semibold shrink-0 transition-colors {{ $t->id === $activeTeam->id ? 'bg-[#000B7F] text-white' : 'bg-[#EDF0FD] text-[#000B7F] hover:bg-[#C2CDFF]' }}">
+                                    {{ $t->name }}
+                                </a>
+                            @endforeach
                         </div>
-                        <span class="font-label-sm text-label-sm text-text-muted uppercase bg-surface-sidebar px-3 py-1 rounded-full">{{ $primaryTeam->members->count() }} Anggota</span>
-                    </div>
+                    @endif
 
-                    <div class="flex flex-col gap-3">
-                        @forelse($primaryTeam->members as $member)
-                            @php
-                                $mInit = collect(explode(' ', $member->name))->map(fn($w) => strtoupper(substr($w, 0, 1)))->take(2)->implode('');
-                                $roleInTeam = $member->pivot->role_in_team ?? 'Anggota';
-                            @endphp
-                            <div class="p-4 rounded-[18px] bg-surface-bright hover:bg-pastel-lavender-start/40 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                                <div class="flex items-center gap-3.5">
-                                    <div class="w-12 h-12 rounded-full bg-pastel-lavender-start text-primary flex items-center justify-center font-headline-sm font-bold shrink-0" aria-hidden="true">
-                                        {{ $mInit }}
-                                    </div>
-                                    <div>
-                                        <div class="flex items-center gap-2 flex-wrap">
-                                            <h4 class="font-label-lg text-label-lg text-text-primary">{{ $member->name }}</h4>
-                                            <span class="px-2.5 py-0.5 rounded-full {{ $roleInTeam === 'Ketua' ? 'bg-primary text-on-primary' : 'bg-pastel-lavender-start text-primary' }} font-label-sm text-label-sm">
-                                                {{ $roleInTeam }}
-                                            </span>
-                                        </div>
-                                        <div class="flex flex-wrap items-center gap-2 text-text-muted font-body-sm text-body-sm mt-0.5">
-                                            <span>{{ $member->faculty }}</span>
-                                            <span>•</span>
-                                            <span>NIM: {{ $member->nim }}</span>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="flex items-center gap-4 justify-between sm:justify-end">
-                                    <div class="text-right">
-                                        <div class="flex items-center gap-1 justify-end font-label-lg text-label-lg text-primary">
-                                            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">bolt</span>
-                                            <span>{{ number_format($member->xp) }} XP</span>
-                                        </div>
-                                        <span class="font-body-sm text-body-sm text-badge-emerald font-semibold">Level {{ $member->level }}</span>
-                                    </div>
-                                    <a href="{{ route('portfolio.index', ['nim' => $member->nim]) }}" aria-label="Lihat Portofolio {{ $member->name }}" class="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-surface-sidebar hover:bg-pastel-lavender-start text-on-surface-variant flex items-center justify-center transition-colors" title="Lihat Portofolio">
-                                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
-                                    </a>
-                                </div>
+                    <div class="rounded-2xl bg-gradient-to-br from-[#000B7F] to-[#0047BB] text-white p-4 space-y-3">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <p class="font-headline-sm text-headline-sm text-white font-bold truncate">{{ $activeTeam->name }}</p>
+                                <p class="font-body-sm text-[12px] text-[#C2CDFF] truncate mt-0.5">{{ $activeTeam->quest_target }}</p>
                             </div>
-                        @empty
-                            <p class="font-body-sm text-body-sm text-text-muted p-4">Belum ada anggota terdaftar di tim ini.</p>
-                        @endforelse
-
-                        <button type="button" class="p-4 rounded-[18px] bg-pastel-lavender-start/30 hover:bg-pastel-lavender-start/80 transition-all flex items-center justify-between text-left group" onclick="focusInviteInput()">
-                            <div class="flex items-center gap-3.5">
-                                <div class="w-12 h-12 rounded-full bg-surface-card flex items-center justify-center text-primary group-hover:scale-105 transition-transform shadow-sm">
-                                    <span class="material-symbols-outlined text-[24px]" aria-hidden="true">person_add</span>
-                                </div>
-                                <div>
-                                    <p class="font-label-lg text-label-lg text-primary font-bold">+ Tambah Anggota Kelompok</p>
-                                    <p class="font-body-sm text-body-sm text-text-muted">Undang rekan mahasiswa Kelompok 5 lainnya melalui NIM</p>
-                                </div>
-                            </div>
-                            <span class="px-4 py-2 rounded-full bg-primary text-on-primary font-label-md text-label-md group-hover:shadow-md transition-all">
-                                Undang Sekarang
+                            <span class="px-3 py-1 rounded-full bg-[#CBF36A] text-[#143D2D] font-label-sm text-[12px] font-bold shrink-0">
+                                {{ number_format($activeTeam->total_xp) }} XP
                             </span>
-                        </button>
+                        </div>
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between text-[11px] text-[#C2CDFF]">
+                                <span>Progres Misi Tim</span>
+                                <span class="font-bold text-[#CBF36A]">{{ $activeTeam->progress_percent ?? 0 }}%</span>
+                            </div>
+                            <div class="w-full h-2 rounded-full bg-white/15 overflow-hidden" aria-hidden="true">
+                                <div class="h-full rounded-full bg-[#CBF36A]" style="width: {{ min(100, max(8, (int) ($activeTeam->progress_percent ?? 0))) }}%"></div>
+                            </div>
+                        </div>
                     </div>
-                </div>
 
-                <div class="mt-8 pt-6 border-t border-border-subtle/50 flex flex-wrap items-center justify-between gap-4">
-                    <div class="flex items-center gap-2 text-text-muted font-body-sm text-body-sm">
-                        <span class="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">folder_shared</span>
-                        <span>Terhubung dengan sistem pengajuan bukti misi Kelompok 5</span>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-3">
-                        <a href="{{ route('submissions.index') }}" class="px-5 py-2.5 min-h-[44px] rounded-full bg-primary text-on-primary hover:opacity-95 font-label-md text-label-md shadow-sm transition-all flex items-center gap-2">
-                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">cloud_upload</span>
-                            <span>Unggah Bukti Bersama (LPJ/Sertifikat)</span>
-                        </a>
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-label-md text-label-md text-text-primary font-semibold">Anggota Tim</h3>
+                            <span class="px-2.5 py-0.5 rounded-full bg-[#EDF0FD] text-[#000B7F] font-label-sm text-[11px] font-bold">{{ $activeTeam->members->count() }}/5 slot</span>
+                        </div>
+                        @php
+                            $memberAvatarColors = [
+                                'bg-[#000B7F] text-[#CBF36A]',
+                                'bg-[#0096FF] text-[#091128]',
+                                'bg-[#FFF0D9] text-[#5C3400]',
+                                'bg-[#EDF0FD] text-[#0047BB]',
+                            ];
+                        @endphp
+                        <div class="divide-y divide-border-subtle">
+                            @foreach($activeTeam->members as $mIdx => $member)
+                                @php
+                                    $isLeader = str_contains(strtolower($member->pivot->role_in_team ?? ''), 'ketua');
+                                @endphp
+                                <div class="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3">
+                                    <div class="flex items-center gap-2.5 min-w-0">
+                                        <div class="w-9 h-9 rounded-full {{ $memberAvatarColors[$mIdx % count($memberAvatarColors)] }} flex items-center justify-center font-label-sm text-[12px] font-bold shrink-0" aria-hidden="true">
+                                            {{ $initials($member->name) }}
+                                        </div>
+                                        <div class="min-w-0">
+                                            <p class="font-label-md text-label-md text-text-primary font-semibold truncate">{{ $toHandle($member) }}</p>
+                                            <p class="font-body-sm text-[11px] text-text-muted truncate">{{ $member->name }}</p>
+                                        </div>
+                                    </div>
+                                    <span class="px-2.5 py-0.5 rounded-full {{ $isLeader ? 'bg-[#CBF36A] text-[#143D2D]' : 'bg-[#FFF0D9] text-[#5C3400]' }} font-label-sm text-[11px] font-semibold shrink-0">
+                                        {{ $member->pivot->role_in_team ?? 'Anggota' }}
+                                    </span>
+                                </div>
+                            @endforeach
+                        </div>
                     </div>
                 </div>
-            </section>
             @endif
 
-            <section class="bg-surface-card rounded-[24px] p-6 shadow-xs">
-                <div class="flex items-center justify-between mb-4">
-                    <div>
-                        <h3 class="font-headline-sm text-headline-sm text-text-primary">Tim Lainnya di Kelompok 5</h3>
-                        <p class="font-body-sm text-body-sm text-text-muted">Daftar skuad kolaborasi aktif di basis data</p>
-                    </div>
-                </div>
-                <div class="flex flex-col gap-4">
-                    @forelse($otherTeams as $team)
-                        <div class="p-5 rounded-[20px] bg-surface-bright flex flex-col md:flex-row md:items-center justify-between gap-5 hover:bg-pastel-lavender-start/30 transition-all">
-                            <div class="flex items-start gap-4">
-                                <div class="w-12 h-12 rounded-[16px] bg-badge-sky/15 text-badge-sky flex items-center justify-center font-headline-sm text-headline-sm font-bold flex-shrink-0" aria-hidden="true">
-                                    TC
-                                </div>
-                                <div>
-                                    <div class="flex items-center gap-2.5 flex-wrap">
-                                        <h4 class="font-label-lg text-label-lg text-text-primary font-bold">{{ $team->name }}</h4>
-                                        <span class="px-2.5 py-0.5 rounded-full bg-badge-emerald/15 text-badge-emerald font-label-sm text-label-sm font-semibold">
-                                            Ketua: {{ $team->leader->name ?? 'Mahasiswa' }}
-                                        </span>
-                                    </div>
-                                    <p class="font-body-sm text-body-sm text-text-muted mt-0.5">Target: {{ $team->quest_target }}</p>
-                                    <div class="flex flex-wrap items-center gap-3 text-text-muted font-body-sm text-body-sm mt-1">
-                                        <span>{{ $team->members->count() }} Anggota Aktif</span>
-                                        <span>•</span>
-                                        <span>Akumulasi: {{ number_format($team->total_xp) }} XP</span>
-                                        <span>•</span>
-                                        <span class="text-primary font-semibold">Progres: {{ $team->progress_percent }}%</span>
-                                    </div>
-                                </div>
+            <div class="lg:col-span-5 flex flex-col gap-5">
+                @if($activeTeam)
+                    <form action="{{ route('teams.members.store', $activeTeam) }}" method="POST" class="bg-surface-card border border-border-subtle rounded-[24px] p-5 sm:p-6 space-y-3" id="inviteUsernameForm">
+                        @csrf
+                        <p class="font-headline-sm text-headline-sm text-[#000B7F]">Undang via @username</p>
+                        <div class="flex flex-col gap-2.5">
+                            <div>
+                                <label for="inviteUsernameInput" class="sr-only">Username mahasiswa</label>
+                                <input id="inviteUsernameInput" name="username" list="studentUsernameList" required placeholder="@username (misal: @syadira)" class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl bg-surface-container-low font-body-sm text-body-sm text-text-primary placeholder:text-text-muted focus:bg-surface-card focus:ring-2 focus:ring-primary/25" type="text"/>
+                                <datalist id="studentUsernameList">
+                                    @foreach($availableStudents as $stu)
+                                        <option value="{{ $toHandle($stu) }}">{{ $stu->name }}</option>
+                                    @endforeach
+                                </datalist>
                             </div>
-                            <div class="flex items-center gap-3 self-end md:self-center">
-                                <a href="{{ route('submissions.index') }}" class="px-4 py-2.5 min-h-[44px] rounded-full bg-surface-card hover:bg-pastel-lavender-start text-text-primary font-label-md text-label-md shadow-sm transition-all flex items-center gap-1.5">
-                                    <span>Ajukan Bukti Tim</span>
-                                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
-                                </a>
+                            <div>
+                                <label for="inviteRoleInput" class="sr-only">Peran di tim</label>
+                                <input id="inviteRoleInput" name="role_in_team" required placeholder="Peran bebas (misal: Developer, Kiper, Kapten)" class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl bg-surface-container-low font-body-sm text-body-sm text-text-primary placeholder:text-text-muted focus:bg-surface-card focus:ring-2 focus:ring-primary/25" type="text"/>
                             </div>
                         </div>
-                    @empty
-                        <p class="font-body-sm text-body-sm text-text-muted p-4 text-center">Belum ada tim tambahan lainnya.</p>
-                    @endforelse
-                </div>
-            </section>
-        </div>
-
-        <div class="lg:col-span-4 flex flex-col gap-6">
-            <section class="bg-surface-card rounded-[24px] p-6 shadow-xs relative">
-                <div class="flex items-center justify-between mb-4">
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-8 h-8 rounded-full bg-pastel-lavender-start text-primary flex items-center justify-center">
-                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person_search</span>
-                        </div>
-                        <h3 class="font-headline-sm text-headline-sm text-text-primary">Undang Mahasiswa</h3>
-                    </div>
-                    <span class="font-label-sm text-label-sm text-primary bg-pastel-lavender-start px-2 py-0.5 rounded-full font-bold">Instan</span>
-                </div>
-                <p class="font-body-sm text-body-sm text-text-muted mb-4">
-                    Pilih rekan mahasiswa Kelompok 5 untuk mengirimkan undangan kolaborasi tim.
-                </p>
-                <div class="relative mb-3">
-                    <label for="invite-search-input" class="sr-only">Cari via NIM atau nama mahasiswa</label>
-                    <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-text-muted text-[18px]" aria-hidden="true">search</span>
-                    <input class="w-full pl-10 pr-4 py-2.5 min-h-[44px] bg-surface-bright text-text-primary placeholder:text-text-muted rounded-[14px] font-body-md text-body-md focus:bg-surface-card focus:ring-2 focus:ring-primary transition-all" id="invite-search-input" oninput="filterInviteCandidates(this.value)" placeholder="Cari via NIM (1030324...) atau nama..." type="search"/>
-                </div>
-                <div class="mb-4">
-                    <label for="invite-role-select" class="block font-label-sm text-label-sm text-text-muted mb-1.5 uppercase font-bold">Posisi Peran di Tim</label>
-                    <div class="relative">
-                        <select onchange="syncInviteRole(this.value)" class="w-full px-3.5 py-2.5 min-h-[44px] bg-surface-bright text-text-primary rounded-[14px] font-body-md text-body-md appearance-none cursor-pointer focus:bg-surface-card focus:ring-2 focus:ring-primary transition-all" id="invite-role-select">
-                            <option value="Anggota Teknis / Developer">Anggota Teknis (Developer / AI)</option>
-                            <option value="Desainer UI/UX">Desainer UI/UX</option>
-                            <option value="Riset & Analisis Data">Riset &amp; Analisis Data</option>
-                            <option value="Dokumentasi & LPJ">Dokumentasi &amp; LPJ</option>
-                        </select>
-                        <span class="material-symbols-outlined absolute right-3.5 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none text-[18px]" aria-hidden="true">expand_more</span>
-                    </div>
-                </div>
-
-                @if($primaryTeam)
-                    <div class="flex flex-col gap-2.5 max-h-64 overflow-y-auto" id="inviteCandidatesList">
-                        @forelse(($availableStudents ?? collect()) as $candidate)
-                            @php
-                                $candInit = collect(explode(' ', $candidate->name))->map(fn($w) => strtoupper(substr($w, 0, 1)))->take(2)->implode('');
-                            @endphp
-                            <form method="POST" action="{{ route('teams.members.store', $primaryTeam) }}" class="invite-candidate-row p-3.5 rounded-[16px] bg-pastel-lavender-start/40 flex flex-wrap items-center justify-between gap-2.5 transition-all min-w-0" data-search="{{ strtolower($candidate->name . ' ' . $candidate->nim . ' ' . $candidate->faculty) }}">
-                                @csrf
-                                <input type="hidden" name="user_id" value="{{ $candidate->id }}"/>
-                                <input type="hidden" name="role_in_team" class="invite-role-hidden" value="Anggota Teknis / Developer"/>
-                                <div class="flex items-center gap-2.5 min-w-0">
-                                    <div class="w-9 h-9 rounded-full bg-primary/15 text-primary flex items-center justify-center font-label-md text-label-md font-bold shrink-0" aria-hidden="true">
-                                        {{ $candInit }}
-                                    </div>
-                                    <div class="min-w-0">
-                                        <p class="font-label-md text-label-md text-text-primary font-bold leading-tight truncate">{{ $candidate->name }}</p>
-                                        <p class="font-body-sm text-body-sm text-text-muted leading-tight truncate">NIM {{ $candidate->nim }}</p>
-                                    </div>
-                                </div>
-                                <button type="submit" class="px-4 py-2 min-h-[44px] rounded-full bg-primary text-on-primary hover:bg-primary/90 font-label-sm text-label-sm transition-all shadow-sm flex items-center gap-1 shrink-0">
-                                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">add</span>
-                                    <span>Undang</span>
-                                </button>
-                            </form>
-                        @empty
-                            <div class="p-4 text-center text-text-muted font-body-sm text-body-sm bg-surface-bright rounded-[16px]">
-                                Seluruh mahasiswa Kelompok 5 sudah tergabung di {{ $primaryTeam->name }}.
-                            </div>
-                        @endforelse
-                    </div>
-                    <div id="inviteNoMatch" class="hidden p-4 text-center text-text-muted font-body-sm text-body-sm bg-surface-bright rounded-[16px]">
-                        Tidak ada mahasiswa yang cocok dengan kata kunci pencarian.
-                    </div>
+                        <button type="submit" class="w-full py-2.5 min-h-[44px] rounded-full bg-[#0096FF] hover:bg-[#38AEFF] text-[#091128] font-label-md text-label-md font-bold transition-colors">
+                            Undang ke {{ $activeTeam->name }}
+                        </button>
+                    </form>
                 @endif
-            </section>
 
-            <section class="bg-surface-card rounded-[24px] p-6 shadow-xs">
-                <div class="flex items-center justify-between mb-4">
-                    <div class="flex items-center gap-2">
-                        <span class="material-symbols-outlined text-secondary text-[20px]" aria-hidden="true">mail</span>
-                        <h3 class="font-headline-sm text-headline-sm text-text-primary">Permintaan Masuk</h3>
+                <div class="bg-surface-card border border-border-subtle rounded-[24px] p-5 sm:p-6 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="font-headline-sm text-headline-sm text-[#000B7F]">Undangan Masuk</h3>
+                        <span class="px-2.5 py-0.5 rounded-full {{ $pendingInvites->isNotEmpty() ? 'bg-[#FFF0D9] text-[#5C3400]' : 'bg-[#EDF0FD] text-[#000B7F]' }} font-label-sm text-[11px] font-bold">
+                            {{ $pendingInvites->count() }} Permintaan
+                        </span>
                     </div>
-                    <span class="px-2.5 py-0.5 rounded-full {{ ($pendingInvites ?? collect())->count() > 0 ? 'bg-secondary-fixed text-on-secondary-container' : 'bg-surface-sidebar text-text-muted' }} font-label-sm text-label-sm font-bold" id="badge-invite-count">
-                        {{ ($pendingInvites ?? collect())->count() }} Baru
-                    </span>
-                </div>
-                <div class="flex flex-col gap-3" id="incoming-invite-container">
-                    @forelse(($pendingInvites ?? collect()) as $inviteTeam)
-                        @php
-                            $tInit = collect(explode(' ', $inviteTeam->name))->map(fn($w) => strtoupper(substr($w, 0, 1)))->take(2)->implode('');
-                        @endphp
-                        <div class="p-4 rounded-[18px] bg-gradient-to-br from-pastel-lavender-start to-surface-card flex flex-col gap-3 transition-all">
-                            <div class="flex items-start gap-3">
-                                <div class="w-10 h-10 rounded-full bg-secondary text-on-secondary flex items-center justify-center font-bold text-label-md flex-shrink-0 shadow-sm" aria-hidden="true">
-                                    {{ $tInit }}
-                                </div>
-                                <div>
-                                    <h4 class="font-label-md text-label-md text-text-primary font-bold">{{ $inviteTeam->name }}</h4>
-                                    <p class="font-body-sm text-body-sm text-text-muted">Diundang oleh <strong class="text-text-primary">{{ $inviteTeam->leader->name ?? 'Ketua Tim' }}</strong> (NIM {{ $inviteTeam->leader->nim ?? '-' }})</p>
-                                </div>
+
+                    @forelse($pendingInvites as $invite)
+                        <div class="p-3.5 rounded-2xl bg-[#FBFBFA] border border-border-subtle flex items-center justify-between gap-3">
+                            <div class="min-w-0">
+                                <p class="font-label-md text-label-md text-text-primary font-semibold truncate">{{ $invite->name }}</p>
+                                <p class="font-body-sm text-[12px] text-text-muted truncate">{{ $invite->quest_target }}</p>
                             </div>
-                            <div class="px-3 py-2 rounded-[12px] bg-surface-card/80 text-text-muted font-body-sm text-body-sm">
-                                <span class="font-label-sm text-label-sm text-primary block uppercase font-bold">Misi Target</span>
-                                {{ $inviteTeam->quest_target }}
-                            </div>
-                            <div class="flex items-center gap-2.5 pt-1">
-                                <form method="POST" action="{{ route('teams.respond', $inviteTeam) }}" class="flex-1">
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <form action="{{ route('teams.respond', $invite) }}" method="POST">
                                     @csrf
                                     <input type="hidden" name="action" value="accept"/>
-                                    <button type="submit" class="w-full py-2.5 px-3 min-h-[44px] rounded-full bg-badge-emerald text-on-primary font-label-sm text-label-sm font-semibold hover:opacity-90 transition-all flex items-center justify-center gap-1.5 shadow-sm">
-                                        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
-                                        <span>Terima</span>
+                                    <button type="submit" class="px-3.5 py-1.5 min-h-[38px] rounded-full bg-[#CBF36A] text-[#143D2D] font-label-sm text-[12px] font-bold">
+                                        Terima
                                     </button>
                                 </form>
-                                <form method="POST" action="{{ route('teams.respond', $inviteTeam) }}">
+                                <form action="{{ route('teams.respond', $invite) }}" method="POST">
                                     @csrf
                                     <input type="hidden" name="action" value="decline"/>
-                                    <button type="submit" class="px-4 py-2.5 min-h-[44px] rounded-full bg-surface-sidebar hover:bg-error-container text-on-surface-variant hover:text-on-error-container font-label-sm text-label-sm font-semibold transition-all">
+                                    <button type="submit" class="px-3.5 py-1.5 min-h-[38px] rounded-full bg-surface-container-low text-text-muted hover:text-error font-label-sm text-[12px] font-semibold">
                                         Tolak
                                     </button>
                                 </form>
                             </div>
                         </div>
                     @empty
-                        <div class="p-6 text-center text-text-muted font-body-sm text-body-sm bg-surface-bright rounded-[16px]">
-                            Tidak ada permintaan undangan masuk saat ini.
-                        </div>
+                        <p class="text-body-sm text-text-muted py-1">Tidak ada undangan tim yang menunggu.</p>
                     @endforelse
                 </div>
-            </section>
-
-            <section class="bg-surface-card rounded-[24px] p-6 shadow-xs">
-                <div class="flex items-center justify-between mb-2">
-                    <div class="flex items-center gap-2">
-                        <span class="material-symbols-outlined text-badge-gold text-[20px]" aria-hidden="true">trophy</span>
-                        <h3 class="font-headline-sm text-headline-sm text-text-primary">Peringkat Tim Kampus</h3>
-                    </div>
-                    <span class="font-label-sm text-label-sm text-text-muted">Aktif</span>
-                </div>
-                <p class="font-body-sm text-body-sm text-text-muted mb-4">Peringkat akumulasi XP tim Kelompok 5</p>
-                <div class="flex flex-col gap-2.5">
-                    @foreach($teams as $idx => $team)
-                        <div class="p-3.5 rounded-[16px] {{ $idx === 0 ? 'bg-[#FEFCE8]' : 'bg-pastel-lavender-start' }} flex items-center justify-between gap-3">
-                            <div class="flex items-center gap-3">
-                                <div class="w-7 h-7 rounded-full {{ $idx === 0 ? 'bg-badge-gold text-on-primary' : 'bg-primary text-on-primary' }} font-headline-sm text-headline-sm font-bold flex items-center justify-center text-[12px] shadow-sm">
-                                    {{ $idx + 1 }}
-                                </div>
-                                <div>
-                                    <p class="font-label-md text-label-md text-text-primary font-bold">{{ $team->name }}</p>
-                                    <p class="font-body-sm text-body-sm text-text-muted">{{ $team->members->count() }} Anggota</p>
-                                </div>
-                            </div>
-                            <div class="text-right">
-                                <span class="font-label-md text-label-md text-primary font-bold">{{ number_format($team->total_xp) }} XP</span>
-                                <span class="block font-body-sm text-body-sm text-badge-emerald">{{ $team->progress_percent }}% Progres</span>
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-                <a href="{{ route('leaderboard') }}" class="w-full mt-4 py-2.5 min-h-[44px] rounded-full bg-surface-sidebar hover:bg-pastel-lavender-start text-primary font-label-sm text-label-sm font-semibold transition-colors flex items-center justify-center gap-1.5">
-                    <span>Lihat Leaderboard Lengkap</span>
-                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
-                </a>
-            </section>
-        </div>
+            </div>
+        </section>
     </div>
-
-    <div class="mt-8">
-        <x-gamification.role-badges />
-    </div>
-
-    <script>
-        function showNotification(message) {
-            const toast = document.getElementById('toast-notification');
-            const text = document.getElementById('toast-message');
-            if (!toast || !text) return;
-            text.textContent = message;
-            toast.classList.remove('opacity-0', 'translate-y-24', 'pointer-events-none');
-            toast.classList.add('opacity-100', 'translate-y-0');
-            setTimeout(() => {
-                toast.classList.remove('opacity-100', 'translate-y-0');
-                toast.classList.add('opacity-0', 'translate-y-24', 'pointer-events-none');
-            }, 3500);
-        }
-
-        function triggerAction(desc) {
-            showNotification(desc);
-        }
-
-        function focusInviteInput() {
-            const input = document.getElementById('invite-search-input');
-            if (input) {
-                input.focus();
-                input.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            }
-        }
-
-        function syncInviteRole(roleValue) {
-            document.querySelectorAll('.invite-role-hidden').forEach(el => {
-                el.value = roleValue;
-            });
-        }
-
-        function filterInviteCandidates(query) {
-            const q = (query || '').toLowerCase().trim();
-            const rows = document.querySelectorAll('.invite-candidate-row');
-            if (!rows.length) return;
-            let visible = 0;
-            rows.forEach(row => {
-                const hay = row.getAttribute('data-search') || '';
-                const show = !q || hay.includes(q);
-                row.style.display = show ? '' : 'none';
-                if (show) visible++;
-            });
-            const emptyMsg = document.getElementById('inviteNoMatch');
-            if (emptyMsg) {
-                emptyMsg.classList.toggle('hidden', visible > 0);
-            }
-        }
-    </script>
 </div>
+
+{{-- MODAL BUAT TIM BARU --}}
+<div id="createTeamModal" role="dialog" aria-modal="true" aria-labelledby="createTeamTitle" class="hidden fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
+    <div class="bg-surface-card border border-border-subtle rounded-[24px] max-w-md w-full p-6 space-y-4 shadow-xl">
+        <div class="flex items-center justify-between">
+            <h2 id="createTeamTitle" class="font-headline-sm text-headline-sm text-[#000B7F]">Buat Tim Baru</h2>
+            <button type="button" onclick="toggleCreateTeamModal(false)" aria-label="Tutup" class="w-10 h-10 rounded-full hover:bg-[#EDF0FD] flex items-center justify-center text-text-primary">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+            </button>
+        </div>
+        <form action="{{ route('teams.store') }}" method="POST" class="space-y-3.5">
+            @csrf
+            <div class="space-y-1.5">
+                <label for="newTeamName" class="font-label-sm text-label-sm text-text-primary font-semibold">Nama Tim</label>
+                <input id="newTeamName" name="name" type="text" required placeholder="Contoh: Tel-U Dev Squad" class="w-full px-4 py-2.5 min-h-[44px] rounded-xl bg-surface-container-low font-body-md text-body-md text-text-primary focus:bg-surface-card focus:ring-2 focus:ring-primary/25"/>
+            </div>
+            <div class="space-y-1.5">
+                <label for="newTeamTarget" class="font-label-sm text-label-sm text-text-primary font-semibold">Target Kegiatan / Lomba</label>
+                <input id="newTeamTarget" name="quest_target" type="text" required placeholder="Contoh: Lomba Hackathon Inovasi Kampus" class="w-full px-4 py-2.5 min-h-[44px] rounded-xl bg-surface-container-low font-body-md text-body-md text-text-primary focus:bg-surface-card focus:ring-2 focus:ring-primary/25"/>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="toggleCreateTeamModal(false)" class="px-4 py-2.5 min-h-[44px] rounded-full text-text-muted hover:bg-surface-container-low font-label-md text-label-md">
+                    Batal
+                </button>
+                <button type="submit" class="px-6 py-2.5 min-h-[44px] rounded-full bg-[#CBF36A] hover:bg-[#BCE853] text-[#143D2D] font-label-md text-label-md font-bold">
+                    Buat Tim
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function switchTeamsTab(tab) {
+        const isKomunitas = tab === 'komunitas';
+        const tabK = document.getElementById('tab-komunitas');
+        const tabT = document.getElementById('tab-tim');
+        const panelK = document.getElementById('panel-komunitas');
+        const panelT = document.getElementById('panel-tim');
+
+        const activeK = 'tm-tab px-4 py-2 min-h-[40px] rounded-full font-label-md text-label-md font-semibold whitespace-nowrap bg-[#000B7F] text-[#FFFFFF]';
+        const idleK = 'tm-tab px-4 py-2 min-h-[40px] rounded-full font-label-md text-label-md font-semibold whitespace-nowrap bg-transparent text-[#000B7F] hover:bg-white/70';
+        const activeT = 'tm-tab px-4 py-2 min-h-[40px] rounded-full font-label-md text-label-md font-semibold whitespace-nowrap inline-flex items-center gap-1.5 bg-[#000B7F] text-[#FFFFFF]';
+        const idleT = 'tm-tab px-4 py-2 min-h-[40px] rounded-full font-label-md text-label-md font-semibold whitespace-nowrap inline-flex items-center gap-1.5 bg-transparent text-[#000B7F] hover:bg-white/70';
+
+        if (tabK && tabT) {
+            tabK.className = isKomunitas ? activeK : idleK;
+            tabT.className = isKomunitas ? idleT : activeT;
+            tabK.setAttribute('aria-selected', isKomunitas ? 'true' : 'false');
+            tabT.setAttribute('aria-selected', isKomunitas ? 'false' : 'true');
+        }
+        if (panelK && panelT) {
+            panelK.classList.toggle('hidden', !isKomunitas);
+            panelT.classList.toggle('hidden', isKomunitas);
+        }
+    }
+
+    function toggleCreateTeamModal(open) {
+        const modal = document.getElementById('createTeamModal');
+        if (!modal) return;
+        modal.classList.toggle('hidden', !open);
+        if (open) document.getElementById('newTeamName')?.focus();
+    }
+
+    function quickInvite(handle) {
+        switchTeamsTab('tim');
+        const userIn = document.getElementById('inviteUsernameInput');
+        const roleIn = document.getElementById('inviteRoleInput');
+        if (userIn) userIn.value = handle;
+        if (roleIn) setTimeout(() => roleIn.focus(), 100);
+    }
+
+    (function () {
+        // shortcut: community chat persisted in localStorage; upgrade to community_messages table in Backend Stage 2
+        const chatKey = 'cq_community_chat_v3';
+        const currentHandle = @json($currentHandle);
+        let activeTag = 'Semua';
+        let openReplyId = null;
+
+        const seedMessages = [
+            {
+                id: 'm1', handle: '@fathur', tag: 'Proyek & Lomba',
+                text: 'Tim kami sedang mencari 1 Software Engineer (Laravel) untuk Hackathon Inovasi Kampus. Ada yang berminat?',
+                time: '10:15', likes: 3, liked: false,
+                replies: [
+                    { handle: '@naira', text: 'Boleh banget, saya bisa bantu di bagian frontend & Blade!', time: '10:19' }
+                ]
+            },
+            {
+                id: 'm2', handle: '@syadira', tag: 'Olahraga',
+                text: 'Buka slot 2 orang untuk tim futsal antar-fakultas Sabtu sore (utamakan kiper atau flank). Undang @syadira ya!',
+                time: '10:28', likes: 5, liked: false,
+                replies: []
+            },
+            {
+                id: 'm3', handle: '@nathasya', tag: 'E-Sport',
+                text: 'Cari 1 player roamer/support untuk turnamen e-sport kampus minggu depan. Siap latihan bareng malam ini.',
+                time: '11:02', likes: 4, liked: false,
+                replies: [
+                    { handle: '@fathur', text: 'Gass, saya biasa main roamer! Nanti undang ya.', time: '11:08' }
+                ]
+            },
+            {
+                id: 'm4', handle: '@nayla', tag: 'Organisasi',
+                text: 'Siap gabung jadi divisi acara atau dokumentasi untuk kepanitiaan dan kegiatan sosial bulan ini.',
+                time: '11:20', likes: 2, liked: false,
+                replies: []
+            }
+        ];
+
+        function loadMessages() {
+            try {
+                const raw = localStorage.getItem(chatKey);
+                if (raw) return JSON.parse(raw);
+            } catch (_) {}
+            return seedMessages;
+        }
+
+        let messages = loadMessages();
+
+        function saveMessages() {
+            try { localStorage.setItem(chatKey, JSON.stringify(messages)); } catch (_) {}
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+
+        function tagBadgeClass(tag) {
+            if (tag === 'Proyek & Lomba') return 'bg-[#0096FF]/15 text-[#0047BB]';
+            if (tag === 'Olahraga') return 'bg-[#FFF0D9] text-[#5C3400]';
+            if (tag === 'E-Sport') return 'bg-[#000B7F] text-[#CBF36A]';
+            if (tag === 'Organisasi') return 'bg-[#EDF0FD] text-[#000B7F]';
+            return 'bg-[#CBF36A] text-[#143D2D]';
+        }
+
+        function renderChat() {
+            const wrap = document.getElementById('communityChatMessages');
+            if (!wrap) return;
+            const filtered = activeTag === 'Semua' ? messages : messages.filter(m => m.tag === activeTag);
+
+            if (!filtered.length) {
+                wrap.innerHTML = '<p class="text-center text-text-muted font-body-sm text-body-sm py-8">Belum ada pesan di kategori ini. Mulai diskusi pertama di bawah!</p>';
+                return;
+            }
+
+            wrap.innerHTML = filtered.map(m => {
+                const init = escapeHtml(m.handle.replace('@', '').slice(0, 2).toUpperCase());
+                const replies = m.replies || [];
+                const repliesHtml = replies.length
+                    ? '<div class="mt-2.5 pl-3 border-l-2 border-[#C2CDFF] space-y-1.5">'
+                        + replies.map(r =>
+                            '<div class="text-[12.5px] leading-snug">'
+                            + '<strong class="text-[#000B7F]">' + escapeHtml(r.handle) + '</strong> '
+                            + '<span class="text-text-primary">' + escapeHtml(r.text) + '</span> '
+                            + '<span class="text-[11px] text-text-muted">' + escapeHtml(r.time) + '</span>'
+                            + '</div>'
+                        ).join('')
+                        + '</div>'
+                    : '';
+
+                const replyFormHtml = openReplyId === m.id
+                    ? '<form data-reply-form="' + escapeHtml(m.id) + '" class="mt-2.5 flex items-center gap-2">'
+                        + '<input type="text" required placeholder="Tulis balasan singkat..." class="flex-1 px-3.5 py-1.5 min-h-[36px] rounded-full bg-surface-container-low text-[12.5px] text-text-primary focus:bg-white focus:ring-2 focus:ring-primary/25"/>'
+                        + '<button type="submit" class="px-3.5 py-1.5 min-h-[36px] rounded-full bg-[#000B7F] text-white text-[12px] font-semibold">Kirim</button>'
+                        + '</form>'
+                    : '';
+
+                const likeClass = m.liked
+                    ? 'bg-[#CBF36A] text-[#143D2D] font-bold'
+                    : 'bg-surface-container-low text-text-muted hover:bg-[#EDF0FD] hover:text-[#000B7F] font-semibold';
+
+                return '<div class="bg-white border border-border-subtle rounded-2xl p-4 space-y-2.5 transition-colors hover:border-[#C2CDFF]">'
+                    + '<div class="flex items-center justify-between gap-2">'
+                    + '<div class="flex items-center gap-2 min-w-0">'
+                    + '<span class="w-8 h-8 rounded-full bg-[#000B7F] text-[#CBF36A] text-[11px] font-bold flex items-center justify-center shrink-0">' + init + '</span>'
+                    + '<span class="font-label-md text-label-md text-[#000B7F] font-bold truncate">' + escapeHtml(m.handle) + '</span>'
+                    + '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold shrink-0 ' + tagBadgeClass(m.tag) + '">' + escapeHtml(m.tag) + '</span>'
+                    + '</div>'
+                    + '<span class="text-[11px] text-text-muted shrink-0">' + escapeHtml(m.time) + '</span>'
+                    + '</div>'
+                    + '<p class="font-body-sm text-[13.5px] text-text-primary leading-relaxed">' + escapeHtml(m.text) + '</p>'
+                    + repliesHtml
+                    + '<div class="flex flex-wrap items-center justify-between gap-2 pt-1">'
+                    + '<div class="flex items-center gap-1.5">'
+                    + '<button type="button" data-like-id="' + escapeHtml(m.id) + '" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] transition-colors ' + likeClass + '">'
+                    + '<span class="material-symbols-outlined text-[14px]" aria-hidden="true">thumb_up</span>'
+                    + '<span>' + (m.likes || 0) + '</span></button>'
+                    + '<button type="button" data-reply-toggle="' + escapeHtml(m.id) + '" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-low hover:bg-[#EDF0FD] text-text-muted hover:text-[#000B7F] text-[11px] font-semibold transition-colors">'
+                    + '<span class="material-symbols-outlined text-[14px]" aria-hidden="true">chat_bubble_outline</span>'
+                    + '<span>Balas' + (replies.length ? ' (' + replies.length + ')' : '') + '</span></button>'
+                    + (m.handle === currentHandle ? '<button type="button" data-del-id="' + escapeHtml(m.id) + '" class="px-2 py-1 rounded-full text-text-muted hover:text-error text-[11px] font-semibold">Hapus</button>' : '')
+                    + '</div>'
+                    + '<button type="button" onclick="quickInvite(\'' + escapeHtml(m.handle) + '\')" class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#EDF0FD] hover:bg-[#C2CDFF] text-[#000B7F] font-label-sm text-[11px] font-semibold transition-colors">'
+                    + '<span class="material-symbols-outlined text-[14px]" aria-hidden="true">person_add</span>'
+                    + '<span>Undang ' + escapeHtml(m.handle) + '</span></button>'
+                    + '</div>'
+                    + replyFormHtml
+                    + '</div>';
+            }).join('');
+
+            wrap.querySelectorAll('[data-like-id]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const msg = messages.find(x => x.id === btn.getAttribute('data-like-id'));
+                    if (!msg) return;
+                    msg.liked = !msg.liked;
+                    msg.likes = Math.max(0, (msg.likes || 0) + (msg.liked ? 1 : -1));
+                    saveMessages();
+                    renderChat();
+                });
+            });
+
+            wrap.querySelectorAll('[data-reply-toggle]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.getAttribute('data-reply-toggle');
+                    openReplyId = openReplyId === id ? null : id;
+                    renderChat();
+                });
+            });
+
+            wrap.querySelectorAll('[data-del-id]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    messages = messages.filter(x => x.id !== btn.getAttribute('data-del-id'));
+                    saveMessages();
+                    renderChat();
+                });
+            });
+
+            wrap.querySelectorAll('[data-reply-form]').forEach(form => {
+                form.addEventListener('submit', e => {
+                    e.preventDefault();
+                    const id = form.getAttribute('data-reply-form');
+                    const text = (form.querySelector('input')?.value || '').trim();
+                    if (!text) return;
+                    const msg = messages.find(x => x.id === id);
+                    if (!msg) return;
+                    const now = new Date();
+                    const time = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+                    msg.replies = msg.replies || [];
+                    msg.replies.push({ handle: currentHandle, text, time });
+                    openReplyId = null;
+                    saveMessages();
+                    renderChat();
+                });
+            });
+        }
+
+        window.filterChatTag = function (tag, btnEl) {
+            activeTag = tag;
+            document.querySelectorAll('.chat-tag-btn').forEach(b => {
+                b.className = 'chat-tag-btn px-3.5 py-1.5 min-h-[36px] rounded-full font-label-sm text-[12px] font-semibold shrink-0 bg-[#EDF0FD] text-[#000B7F] hover:bg-[#C2CDFF]';
+                b.setAttribute('aria-selected', 'false');
+            });
+            btnEl.className = 'chat-tag-btn px-3.5 py-1.5 min-h-[36px] rounded-full font-label-sm text-[12px] font-semibold shrink-0 bg-[#000B7F] text-[#FFFFFF]';
+            btnEl.setAttribute('aria-selected', 'true');
+            renderChat();
+        };
+
+        document.getElementById('communityChatForm')?.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const input = document.getElementById('chatMessageInput');
+            const tag = document.getElementById('chatRoleTag')?.value || 'Proyek & Lomba';
+            const text = (input?.value || '').trim();
+            if (!text) return;
+
+            const now = new Date();
+            const time = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+            messages.unshift({ id: 'm-' + Date.now(), handle: currentHandle, tag, text, time, likes: 0, liked: false, replies: [] });
+            saveMessages();
+            if (input) input.value = '';
+            renderChat();
+        });
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') toggleCreateTeamModal(false);
+        });
+
+        renderChat();
+    })();
+</script>
 @endsection

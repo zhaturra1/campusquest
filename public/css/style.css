@@ -84,6 +84,11 @@ textarea:disabled,
 }
 
 @media print {
+    @page {
+        size: A4;
+        margin: 14mm;
+    }
+
     .no-print,
     #appSidebar,
     #mobileSidebarBackdrop,
@@ -95,6 +100,7 @@ textarea:disabled,
     html,
     body {
         background: #ffffff !important;
+        color: #111827 !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
     }
@@ -105,19 +111,26 @@ textarea:disabled,
     }
 
     main {
-        padding-top: 0 !important;
-        padding-bottom: 0 !important;
+        padding: 0 !important;
         min-height: auto !important;
+        animation: none !important;
     }
 
     #portfolioPrintableSheet {
+        grid-column: 1 / -1 !important;
         max-width: 100% !important;
+        width: 100% !important;
         margin: 0 !important;
     }
 
-    #portfolioPrintableSheet > div {
+    #portfolioPrintableSheet .ats-sheet {
         box-shadow: none !important;
-        border: 1px solid #c2cdff !important;
-        padding: 1.5rem !important;
+        border: none !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+    }
+
+    #portfolioPrintableSheet #cvHeadlinePreview {
+        color: #111827 !important;
     }
 }

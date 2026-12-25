@@ -8,6 +8,7 @@
     <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
+    <script src="https://kit.fontawesome.com/dc0614010b.js" crossorigin="anonymous"></script>
     <link href="{{ asset('css/tailwind.css') }}" rel="stylesheet">
     <link href="{{ asset('css/style.css') }}" rel="stylesheet">
     <style>
@@ -388,12 +389,18 @@
                         Dikembangkan oleh Kelompok 5 S1 Teknologi Informasi (Nayla, Nathasya, Syadira, Naira, Anggita, Fathurrahman).
                     </p>
                 </div>
-                <div class="flex flex-wrap items-center gap-3">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <a href="https://github.com/zhaturra1/campusquest" target="_blank" rel="noopener noreferrer" aria-label="GitHub CampusQuest" class="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white inline-flex items-center justify-center transition-colors">
+                        <i class="fa-brands fa-github text-[18px]" aria-hidden="true"></i>
+                    </a>
+                    <a href="https://www.instagram.com/telkomuniversity" target="_blank" rel="noopener noreferrer" aria-label="Instagram Telkom University" class="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white inline-flex items-center justify-center transition-colors">
+                        <i class="fa-brands fa-instagram text-[18px]" aria-hidden="true"></i>
+                    </a>
+                    <a href="https://www.linkedin.com/school/telkom-university" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn Telkom University" class="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white inline-flex items-center justify-center transition-colors">
+                        <i class="fa-brands fa-linkedin text-[18px]" aria-hidden="true"></i>
+                    </a>
                     <a href="{{ route('login') }}" class="px-6 py-3 min-h-[48px] rounded-[50px] bg-[#CBF36A] hover:bg-[#d7f788] text-[#143D2D] font-semibold text-[14px] transition-colors inline-flex items-center justify-center">
                         Masuk Portal Mahasiswa
-                    </a>
-                    <a href="{{ route('admin.submissions') }}" class="px-6 py-3 min-h-[48px] rounded-[50px] border border-white/30 hover:bg-white/10 text-white font-semibold text-[14px] transition-colors inline-flex items-center justify-center">
-                        Panel Verifikator
                     </a>
                 </div>
             </div>

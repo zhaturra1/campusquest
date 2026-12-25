@@ -10,6 +10,7 @@
     <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet"/>
+    <script src="https://kit.fontawesome.com/dc0614010b.js" crossorigin="anonymous"></script>
     <link href="{{ asset('css/tailwind.css') }}" rel="stylesheet"/>
     <link href="{{ asset('css/style.css') }}" rel="stylesheet"/>
     <style>
@@ -73,20 +74,13 @@
 
             <div class="my-2 border-t border-outline-variant/40"></div>
 
-            <a class="flex items-center justify-between px-4 py-2.5 min-h-[44px] rounded-full transition-all font-label-lg text-label-lg {{ request()->is('admin*') ? 'bg-primary-container text-on-primary-container' : 'text-on-surface-variant hover:bg-surface-card hover:text-primary' }}" href="{{ route('admin.submissions') }}">
-                <div class="flex items-center gap-3.5">
-                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">verified_user</span>
-                    <span>Panel Verifikator</span>
-                </div>
-                <span class="px-2.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-container font-label-sm text-label-sm">Admin</span>
-            </a>
             <a class="flex items-center gap-3.5 px-4 py-2.5 min-h-[44px] rounded-full text-on-surface-variant hover:bg-surface-card hover:text-primary transition-all font-label-lg text-label-lg" href="{{ route('home') }}">
                 <span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
                 <span>Beranda Publik</span>
             </a>
             <a class="flex items-center gap-3.5 px-4 py-2.5 min-h-[44px] rounded-full text-on-surface-variant hover:bg-error-container/50 hover:text-error transition-all font-label-lg text-label-lg" href="{{ route('login') }}">
                 <span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>
-                <span>Halaman Login / SSO</span>
+                <span>Keluar</span>
             </a>
         </nav>
 

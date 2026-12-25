@@ -54,6 +54,7 @@ Route::get('/missions', [MissionController::class, 'index'])->name('missions.ind
 Route::get('/missions/{mission}/register', [MissionController::class, 'register'])->name('missions.register');
 Route::post('/missions/{mission}/register', [MissionController::class, 'storeRegistration'])->name('missions.register.store');
 Route::get('/teams', [TeamController::class, 'index'])->name('teams.index');
+Route::post('/teams', [TeamController::class, 'store'])->name('teams.store');
 Route::post('/teams/{team}/members', [TeamController::class, 'addMember'])->name('teams.members.store');
 Route::post('/teams/{team}/respond', [TeamController::class, 'respondInvite'])->name('teams.respond');
 Route::get('/portfolio', [PortfolioController::class, 'index'])->name('portfolio.index');

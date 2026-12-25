@@ -14,104 +14,119 @@
     $earnedBadges = $student ? $student->badges : collect();
 @endphp
 
-<div class="flex flex-col w-full space-y-6">
-    <section class="bg-surface-card rounded-[28px] p-6 sm:p-8 border border-border-subtle space-y-5">
-        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div class="space-y-1">
-                <h1 class="font-headline-lg text-headline-lg text-text-primary tracking-tight">
-                    Halo, {{ $firstName }}
+<div class="flex flex-col w-full space-y-6 pb-10">
+    <section class="rounded-[28px] bg-gradient-to-br from-[#000B7F] via-[#002B9E] to-[#0047BB] text-white p-6 sm:p-8 space-y-5 shadow-[0_14px_34px_rgba(0,11,127,0.16)]">
+        <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+            <div class="space-y-1.5">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-[#CBF36A] font-label-sm text-[12px] font-semibold">
+                    <span class="w-2 h-2 rounded-full bg-[#CBF36A] animate-pulse"></span>
+                    <span>{{ $student->faculty ?? 'Fakultas Informatika' }} &bull; Level {{ $currentLevel }}</span>
+                </div>
+                <h1 class="font-headline-xl text-[28px] sm:text-[34px] leading-tight font-extrabold text-white tracking-tight">
+                    Halo, {{ $firstName }}!
                 </h1>
-                <p class="font-body-md text-body-md text-text-muted">
-                    {{ $student->faculty ?? 'Fakultas Informatika' }} • Level {{ $currentLevel }} ({{ number_format($remainingXp) }} XP menuju Level {{ $currentLevel + 1 }})
+                <p class="font-body-md text-body-md text-[#C2CDFF]">
+                    Kurang <strong class="text-[#CBF36A]">{{ number_format($remainingXp) }} XP</strong> lagi untuk naik ke Level {{ $currentLevel + 1 }}.
                 </p>
             </div>
-            <div class="shrink-0">
-                <a class="group relative overflow-hidden inline-flex items-center gap-2 pl-10 pr-6 py-3 min-h-[48px] rounded-[50px] bg-secondary-container hover:bg-[#38AEFF] text-[#091128] font-label-lg text-label-lg transition-colors" href="{{ route('missions.index') }}">
-                    <span class="absolute left-0 top-1/2 -translate-y-1/2 w-5 h-10 rounded-r-full bg-primary group-hover:w-6 transition-all" aria-hidden="true"></span>
-                    <span>Buka Katalog Misi</span>
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                <a class="inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[44px] rounded-full bg-[#0096FF] hover:bg-[#38AEFF] text-[#091128] font-label-md text-label-md font-bold transition-colors" href="{{ route('missions.index') }}">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">explore</span>
+                    <span>Katalog Quest</span>
+                </a>
+                <a class="inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[44px] rounded-full bg-white/15 hover:bg-white/25 text-white font-label-md text-label-md font-semibold transition-colors" href="{{ route('submissions.index') }}">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">upload_file</span>
+                    <span>Ajukan Bukti</span>
                 </a>
             </div>
         </div>
 
-        <div class="pt-4 border-t border-border-subtle/60 space-y-2.5">
+        <div class="pt-4 border-t border-white/15 space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2 text-label-md font-label-md">
                 <div class="flex items-center gap-2">
-                    <span class="px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary font-semibold text-label-sm whitespace-nowrap shrink-0">Lv. {{ $currentLevel }}</span>
-                    <span class="text-text-primary font-semibold">{{ number_format($currentXp) }} / {{ number_format($nextLevelXp) }} XP</span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-[#CBF36A] text-[#143D2D] font-bold text-label-sm whitespace-nowrap shrink-0">Lv. {{ $currentLevel }}</span>
+                    <span class="text-white font-semibold">{{ number_format($currentXp) }} / {{ number_format($nextLevelXp) }} XP</span>
                 </div>
-                <span class="px-2.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-container font-bold text-label-sm">
+                <span class="font-label-sm text-label-sm font-bold text-[#CBF36A]">
                     {{ $progressPercent }}%
                 </span>
             </div>
-            <div class="w-full h-2.5 bg-surface-container rounded-full overflow-hidden p-0.5" role="progressbar" aria-valuenow="{{ $progressPercent }}" aria-valuemin="0" aria-valuemax="100" aria-label="Progres XP ke Level berikutnya">
-                <div class="h-full rounded-full bg-gradient-to-r from-primary-container to-secondary transition-all duration-700 ease-out" style="width: {{ $progressPercent }}%;"></div>
+            <div class="w-full h-3 bg-white/15 rounded-full overflow-hidden p-0.5" role="progressbar" aria-valuenow="{{ $progressPercent }}" aria-valuemin="0" aria-valuemax="100" aria-label="Progres XP ke Level berikutnya">
+                <div class="h-full rounded-full bg-[#CBF36A] transition-all duration-700 ease-out" style="width: {{ $progressPercent }}%;"></div>
             </div>
         </div>
     </section>
 
     <section class="grid grid-cols-1 md:grid-cols-3 gap-5" aria-label="Ringkasan Capaian">
-        <div class="bg-[#CBF36A] text-[#143D2D] rounded-[24px] p-6 flex items-center justify-between">
+        <a href="{{ route('leaderboard') }}" class="group bg-[#CBF36A] hover:bg-[#BCE853] text-[#143D2D] rounded-[24px] p-6 flex items-center justify-between transition-colors">
             <div>
-                <span class="font-label-md text-label-md font-semibold">Peringkat</span>
-                <div class="font-headline-xl text-[38px] font-semibold leading-tight mt-1">#{{ $studentRank }}</div>
+                <span class="font-label-md text-label-md font-semibold">Peringkat Kampus</span>
+                <div class="font-headline-xl text-[38px] font-bold leading-tight mt-1">#{{ $studentRank }}</div>
             </div>
-            <div class="w-11 h-11 rounded-full bg-[#A6D13E] text-[#143D2D] flex items-center justify-center shrink-0" aria-hidden="true">
-                <span class="material-symbols-outlined text-[22px]">leaderboard</span>
+            <div class="w-12 h-12 rounded-2xl bg-[#143D2D]/10 text-[#143D2D] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform" aria-hidden="true">
+                <span class="material-symbols-outlined text-[24px]">emoji_events</span>
             </div>
-        </div>
+        </a>
 
-        <div class="bg-surface-card rounded-[24px] p-6 border border-border-subtle flex items-center justify-between">
+        <a href="{{ route('submissions.index') }}" class="group bg-[#EDF0FD] hover:bg-[#E1E7FC] text-[#000B7F] border border-[#C2CDFF] rounded-[24px] p-6 flex items-center justify-between transition-colors">
             <div>
-                <span class="font-label-md text-label-md text-text-muted">Misi Disetujui</span>
-                <div class="font-headline-xl text-[36px] font-semibold text-text-primary leading-tight mt-1">{{ $totalApproved }}</div>
+                <span class="font-label-md text-label-md font-semibold text-[#0047BB]">Misi Disetujui</span>
+                <div class="font-headline-xl text-[36px] font-bold leading-tight mt-1">{{ $totalApproved }}</div>
             </div>
-            <div class="w-11 h-11 rounded-full bg-pastel-lavender-start text-primary flex items-center justify-center shrink-0" aria-hidden="true">
-                <span class="material-symbols-outlined text-[22px]">task_alt</span>
+            <div class="w-12 h-12 rounded-2xl bg-[#0096FF] text-[#091128] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform" aria-hidden="true">
+                <span class="material-symbols-outlined text-[24px]">task_alt</span>
             </div>
-        </div>
+        </a>
 
-        <div class="bg-surface-card rounded-[24px] p-6 border border-border-subtle flex items-center justify-between">
+        <a href="{{ route('portfolio.index') }}" class="group bg-[#FFF0D9] hover:bg-[#FCE5C2] text-[#5C3400] border border-[#F2D3A0] rounded-[24px] p-6 flex items-center justify-between transition-colors">
             <div>
-                <span class="font-label-md text-label-md text-text-muted">Badge Diraih</span>
-                <div class="font-headline-xl text-[36px] font-semibold text-text-primary leading-tight mt-1">
-                    {{ $earnedBadges->count() }}<span class="text-[18px] text-text-muted font-normal"> / {{ $allBadges->count() }}</span>
+                <span class="font-label-md text-label-md font-semibold">Badge Diraih</span>
+                <div class="font-headline-xl text-[36px] font-bold leading-tight mt-1">
+                    {{ $earnedBadges->count() }}<span class="text-[18px] opacity-70 font-semibold"> / {{ $allBadges->count() }}</span>
                 </div>
             </div>
-            <div class="w-11 h-11 rounded-full bg-[#FEF9E7] text-badge-gold flex items-center justify-center shrink-0" aria-hidden="true">
-                <span class="material-symbols-outlined text-[22px]">military_tech</span>
+            <div class="w-12 h-12 rounded-2xl bg-[#5C3400]/10 text-[#5C3400] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform" aria-hidden="true">
+                <span class="material-symbols-outlined text-[24px]">military_tech</span>
             </div>
-        </div>
+        </a>
     </section>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch" id="active-quests">
         <div class="lg:col-span-7 flex flex-col gap-4">
             <div class="flex items-center justify-between">
-                <h2 class="font-headline-md text-headline-md text-text-primary">Misi Prioritas</h2>
-                <a class="font-label-md text-label-md text-primary hover:underline inline-flex items-center gap-1 min-h-[44px] px-2" href="{{ route('missions.index') }}">
+                <h2 class="font-headline-md text-headline-md text-[#000B7F]">Misi Prioritas</h2>
+                <a class="font-label-md text-label-md text-[#0047BB] hover:underline inline-flex items-center gap-1 min-h-[44px] px-2 font-semibold" href="{{ route('missions.index') }}">
                     Semua Misi <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
                 </a>
             </div>
 
             <div class="flex flex-col gap-4 flex-1">
                 @forelse($activeMissions as $mission)
-                    <article class="bg-surface-card rounded-[24px] p-5 sm:p-6 border border-border-subtle hover:border-primary transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4 flex-1">
-                        <div class="space-y-2 min-w-0">
-                            <div class="flex items-center gap-2 flex-wrap">
-                                <span class="px-3 py-0.5 rounded-full bg-[#FFF0D9] text-[#5C3400] font-label-sm text-label-sm font-semibold">
-                                    {{ $mission->category }}
-                                </span>
-                                <span class="px-3 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-container font-label-sm text-label-sm font-bold">
-                                    +{{ $mission->xp_reward }} XP
-                                </span>
+                    <article class="bg-surface-card rounded-[24px] p-4 sm:p-5 border border-border-subtle hover:border-[#0047BB] transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4 flex-1">
+                        <div class="flex items-center gap-4 min-w-0">
+                            <img src="{{ asset($mission->resolvedImagePath()) }}"
+                                 alt="{{ $mission->title }}"
+                                 width="96"
+                                 height="64"
+                                 class="w-24 h-16 rounded-2xl object-cover shrink-0 bg-[#EDF0FD] hidden sm:block"/>
+                            <div class="space-y-1.5 min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="px-2.5 py-0.5 rounded-full bg-[#FFF0D9] text-[#5C3400] font-label-sm text-[11px] font-semibold">
+                                        {{ $mission->category }}
+                                    </span>
+                                    <span class="px-2.5 py-0.5 rounded-full bg-[#CBF36A] text-[#143D2D] font-label-sm text-[11px] font-bold">
+                                        +{{ $mission->xp_reward }} XP
+                                    </span>
+                                </div>
+                                <h3 class="font-headline-sm text-[16px] text-text-primary leading-snug font-bold truncate">
+                                    {{ $mission->title }}
+                                </h3>
+                                <p class="font-body-sm text-[12.5px] text-text-muted truncate">
+                                    {{ $mission->resolvedPartnerName() }} &bull; Batas {{ \Carbon\Carbon::parse($mission->deadline)->format('d M Y') }}
+                                </p>
                             </div>
-                            <h3 class="font-headline-sm text-headline-sm text-text-primary leading-snug">
-                                {{ $mission->title }}
-                            </h3>
-                            <p class="font-body-sm text-body-sm text-text-muted">
-                                {{ $mission->location }} • Batas {{ \Carbon\Carbon::parse($mission->deadline)->format('d M Y') }}
-                            </p>
                         </div>
-                        <a href="{{ route('submissions.index') }}" class="px-5 py-2.5 min-h-[44px] inline-flex items-center justify-center rounded-full bg-primary-container text-on-primary hover:bg-primary font-label-md text-label-md transition-colors shrink-0 self-start sm:self-center">
+                        <a href="{{ route('submissions.index', ['mission_id' => $mission->id]) }}" class="px-5 py-2.5 min-h-[44px] inline-flex items-center justify-center rounded-full bg-[#000B7F] hover:bg-[#0047BB] text-white font-label-md text-label-md font-semibold transition-colors shrink-0 self-start sm:self-center">
                             Ajukan Bukti
                         </a>
                     </article>
@@ -127,8 +142,8 @@
         <div class="lg:col-span-5 flex flex-col">
             <div class="bg-surface-card rounded-[24px] p-5 sm:p-6 border border-border-subtle flex flex-col gap-4 h-full">
                 <div class="flex items-center justify-between">
-                    <h2 class="font-headline-sm text-headline-sm text-text-primary">Koleksi Badge</h2>
-                    <a class="font-label-sm text-label-sm text-primary hover:underline min-h-[44px] inline-flex items-center px-2" href="{{ route('portfolio.index') }}">
+                    <h2 class="font-headline-sm text-headline-sm text-[#000B7F]">Koleksi Badge</h2>
+                    <a class="font-label-sm text-label-sm text-[#0047BB] hover:underline min-h-[44px] inline-flex items-center px-2 font-semibold" href="{{ route('portfolio.index') }}">
                         Lihat Portofolio
                     </a>
                 </div>

@@ -26,53 +26,52 @@
 
     <div id="adminSidebarBackdrop" onclick="closeAdminSidebar()" class="fixed inset-0 bg-black/40 z-40 hidden lg:hidden transition-opacity" aria-hidden="true"></div>
 
-    <aside id="adminSidebar" aria-label="Navigasi Verifikator" class="fixed left-0 top-0 h-full w-72 max-w-[calc(100vw-2rem)] bg-surface-sidebar border-r border-border-subtle z-50 flex flex-col justify-between p-gutter -translate-x-full lg:translate-x-0 transition-transform duration-300 shadow-lg lg:shadow-none">
+    <aside id="adminSidebar" aria-label="Navigasi Verifikator" class="fixed left-0 top-0 h-full w-72 max-w-[calc(100vw-2rem)] bg-[#000B7F] text-white z-50 flex flex-col justify-between p-gutter -translate-x-full lg:translate-x-0 transition-transform duration-300 shadow-lg lg:shadow-none">
         <div class="flex flex-col gap-space-lg">
             <div class="flex items-center justify-between px-space-xs">
                 <a href="{{ route('admin.submissions') }}" class="flex items-center gap-space-sm">
                     <x-campusquest-logo />
                     <div class="flex flex-col">
-                        <span class="font-headline-sm text-headline-sm text-on-surface font-bold tracking-tight">CampusQuest</span>
-                        <span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Administrator</span>
+                        <span class="font-headline-sm text-headline-sm text-white font-bold tracking-tight">CampusQuest</span>
+                        <span class="font-label-sm text-[11px] text-[#CBF36A] uppercase tracking-wider font-semibold">Admin Portal</span>
                     </div>
                 </a>
-                <button type="button" onclick="closeAdminSidebar()" aria-label="Tutup Menu" class="lg:hidden min-w-[44px] min-h-[44px] rounded-full hover:bg-surface-card flex items-center justify-center text-on-surface">
+                <button type="button" onclick="closeAdminSidebar()" aria-label="Tutup Menu" class="lg:hidden min-w-[44px] min-h-[44px] rounded-full hover:bg-white/10 flex items-center justify-center text-white">
                     <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
                 </button>
             </div>
-            <nav class="flex flex-col gap-space-xs" aria-label="Menu Verifikator">
-                <button type="button" onclick="filterByTab('all'); closeAdminSidebar();" class="flex items-center justify-between px-space-md py-space-sm min-h-[44px] rounded-full transition-all group bg-primary-container text-on-primary-container shadow-[0_4px_14px_rgba(0,11,127,0.16)] font-label-lg text-left">
+            <nav class="flex flex-col gap-2" aria-label="Menu Verifikator">
+                <button type="button" onclick="filterByTab('all'); closeAdminSidebar();" class="flex items-center justify-between px-space-md py-space-sm min-h-[44px] rounded-full transition-all bg-[#CBF36A] text-[#143D2D] font-label-lg font-bold text-left">
                     <div class="flex items-center gap-space-sm">
                         <span class="material-symbols-outlined text-[20px]" aria-hidden="true">verified</span>
-                        <span class="font-label-lg text-label-lg">Antrean Validasi</span>
+                        <span>Semua Antrean</span>
                     </div>
-                    <span id="sidebarPendingBadge" class="px-2 py-0.5 rounded-full bg-error text-on-error font-label-sm text-label-sm">{{ $pendingCount }}</span>
+                    <span id="sidebarPendingBadge" class="px-2 py-0.5 rounded-full bg-[#000B7F] text-white font-label-sm text-label-sm">{{ $pendingCount }}</span>
                 </button>
-                <a class="flex items-center gap-space-sm px-space-md py-space-sm min-h-[44px] rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" href="{{ route('missions.index') }}">
-                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">assignment</span>
-                    <span class="font-label-lg text-label-lg">Katalog Quest</span>
-                </a>
-                <button type="button" onclick="filterByTab('Disetujui'); closeAdminSidebar();" class="flex items-center gap-space-sm px-space-md py-space-sm min-h-[44px] rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all text-left">
-                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">inventory_2</span>
-                    <span class="font-label-lg text-label-lg">Riwayat Disetujui</span>
+                <button type="button" onclick="filterByTab('Menunggu'); closeAdminSidebar();" class="flex items-center gap-space-sm px-space-md py-space-sm min-h-[44px] rounded-full text-[#C2CDFF] hover:bg-white/10 hover:text-white transition-all text-left font-label-lg">
+                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">hourglass_top</span>
+                    <span>Menunggu Validasi</span>
                 </button>
-                <a class="flex items-center gap-space-sm px-space-md py-space-sm min-h-[44px] rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" href="{{ route('leaderboard') }}">
-                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">analytics</span>
-                    <span class="font-label-lg text-label-lg">Laporan &amp; Leaderboard</span>
-                </a>
-                <a class="flex items-center gap-space-sm px-space-md py-space-sm min-h-[44px] rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" href="{{ route('dashboard') }}">
-                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">grid_view</span>
-                    <span class="font-label-lg text-label-lg">Ke Portal Mahasiswa</span>
-                </a>
-                <a class="flex items-center gap-space-sm px-space-md py-space-sm min-h-[44px] rounded-xl text-on-surface-variant hover:bg-error-container/50 hover:text-error transition-all" href="{{ route('login') }}">
+                <button type="button" onclick="filterByTab('Disetujui'); closeAdminSidebar();" class="flex items-center gap-space-sm px-space-md py-space-sm min-h-[44px] rounded-full text-[#C2CDFF] hover:bg-white/10 hover:text-white transition-all text-left font-label-lg">
+                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check_circle</span>
+                    <span>Riwayat Disetujui</span>
+                </button>
+                <button type="button" onclick="filterByTab('Ditolak'); closeAdminSidebar();" class="flex items-center gap-space-sm px-space-md py-space-sm min-h-[44px] rounded-full text-[#C2CDFF] hover:bg-white/10 hover:text-white transition-all text-left font-label-lg">
+                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">cancel</span>
+                    <span>Riwayat Ditolak</span>
+                </button>
+
+                <div class="my-2 border-t border-white/15"></div>
+
+                <a class="flex items-center gap-space-sm px-space-md py-space-sm min-h-[44px] rounded-full text-[#C2CDFF] hover:bg-white/10 hover:text-white transition-all font-label-lg" href="{{ route('login') }}">
                     <span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>
-                    <span class="font-label-lg text-label-lg">Keluar / SSO</span>
+                    <span>Keluar Admin</span>
                 </a>
             </nav>
         </div>
-        <div class="p-space-sm rounded-xl bg-surface-container-lowest shadow-[0_2px_6px_-1px_rgba(0,0,0,0.02)] flex items-center gap-space-xs">
-            <span class="material-symbols-outlined text-[18px] text-badge-violet" aria-hidden="true">lock_clock</span>
-            <span class="font-label-sm text-label-sm text-on-surface-variant">Mode Verifikator • Kelompok 5 Tel-U</span>
+        <div class="p-3.5 rounded-2xl bg-white/10 flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[18px] text-[#CBF36A]" aria-hidden="true">admin_panel_settings</span>
+            <span class="font-label-sm text-label-sm text-[#C2CDFF]">Portal Khusus Verifikator</span>
         </div>
     </aside>
 
@@ -120,12 +119,6 @@
                         <p class="font-body-md text-body-md text-text-muted leading-relaxed">
                             Evaluasi berkas pengajuan mahasiswa Kelompok 5 untuk menyetujui perolehan XP secara langsung ke database dan memperbarui portofolio prestasi.
                         </p>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-space-sm self-start lg:self-center">
-                        <a href="{{ route('submissions.index') }}" class="inline-flex items-center gap-space-xs px-space-md py-2.5 min-h-[44px] bg-surface-card rounded-full shadow-sm text-on-surface font-label-md text-label-md hover:bg-surface-container-low hover:text-primary transition-all">
-                            <span class="material-symbols-outlined text-[18px] text-badge-sky" aria-hidden="true">upload_file</span>
-                            + Buat Pengajuan Mahasiswa
-                        </a>
                     </div>
                 </header>
 

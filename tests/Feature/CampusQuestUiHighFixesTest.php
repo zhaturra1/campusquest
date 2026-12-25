@@ -25,6 +25,8 @@ class CampusQuestUiHighFixesTest extends TestCase
         }
 
         $this->get('/')->assertSee('Masuk Portal SSO')->assertSee('9,820');
+        $this->get('/dashboard')->assertDontSee('admin/submissions');
+        $this->get('/admin/submissions')->assertDontSee('Ke Portal Mahasiswa');
 
         $student = User::where('nim', '103032400078')->firstOrFail();
         $mission = Mission::firstOrFail();
@@ -48,7 +50,7 @@ class CampusQuestUiHighFixesTest extends TestCase
         $this->post("/teams/{$primaryTeam->id}/members", [
             'user_id' => $candidate->id,
             'role_in_team' => 'Desainer UI/UX',
-        ])->assertRedirect('/teams');
+        ])->assertRedirect("/teams?team_id={$primaryTeam->id}");
 
         $this->assertDatabaseHas('team_members', [
             'team_id' => $primaryTeam->id,
@@ -60,6 +62,20 @@ class CampusQuestUiHighFixesTest extends TestCase
         $this->post("/teams/{$otherTeam->id}/respond", [
             'action' => 'decline',
         ])->assertRedirect('/teams');
+
+        $this->post('/teams', [
+            'name' => 'Tel-U Dev Squad',
+            'quest_target' => 'Lomba Hackathon Inovasi Kampus',
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('teams', [
+            'name' => 'Tel-U Dev Squad',
+        ]);
+
+        $this->post("/teams/{$primaryTeam->id}/members", [
+            'username' => '@syadira',
+            'role_in_team' => 'Software Engineer',
+        ])->assertRedirect();
 
         $this->get('/teams')->assertSee('0 Permintaan');
 
