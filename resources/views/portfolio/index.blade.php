@@ -30,12 +30,12 @@
             <div class="inline-flex items-center p-1 rounded-full bg-[#EDF0FD] border border-[#C2CDFF] shrink-0" role="tablist" aria-label="Pilih Mode Portofolio">
                 <button type="button" role="tab" aria-selected="true" aria-controls="panel-profil" id="tab-profil"
                     onclick="switchPortfolioTab('profil')"
-                    class="pf-tab px-4 py-2 min-h-[40px] rounded-full font-label-md text-label-md font-semibold bg-[#000B7F] text-[#FFFFFF] whitespace-nowrap">
+                    class="pf-tab px-4 py-2 min-h-[44px] rounded-full font-label-md text-label-md font-semibold bg-[#000B7F] text-[#FFFFFF] whitespace-nowrap">
                     Profil &amp; Cerita
                 </button>
                 <button type="button" role="tab" aria-selected="false" aria-controls="panel-cv" id="tab-cv"
                     onclick="switchPortfolioTab('cv')"
-                    class="pf-tab px-4 py-2 min-h-[40px] rounded-full font-label-md text-label-md font-semibold bg-transparent text-[#000B7F] hover:bg-white/70 whitespace-nowrap">
+                    class="pf-tab px-4 py-2 min-h-[44px] rounded-full font-label-md text-label-md font-semibold bg-transparent text-[#000B7F] hover:bg-white/70 whitespace-nowrap">
                     CV ATS (PDF)
                 </button>
             </div>
@@ -94,16 +94,16 @@
                 </div>
 
                 <div class="w-full pt-3 border-t border-border-subtle flex items-center gap-2" aria-label="Tautan Sosial Mahasiswa">
-                    <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="LinkedIn {{ $studentName }}" class="w-10 h-10 rounded-full bg-[#EDF0FD] hover:bg-[#0047BB] text-[#0047BB] hover:text-white inline-flex items-center justify-center transition-colors">
+                    <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="LinkedIn {{ $studentName }}" class="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-[#EDF0FD] hover:bg-[#0047BB] text-[#0047BB] hover:text-white inline-flex items-center justify-center transition-colors">
                         <i class="fa-brands fa-linkedin text-[16px]" aria-hidden="true"></i>
                     </a>
-                    <a href="https://github.com" target="_blank" rel="noopener noreferrer" title="GitHub" aria-label="GitHub {{ $studentName }}" class="w-10 h-10 rounded-full bg-[#EDF0FD] hover:bg-[#000B7F] text-[#000B7F] hover:text-white inline-flex items-center justify-center transition-colors">
+                    <a href="https://github.com" target="_blank" rel="noopener noreferrer" title="GitHub" aria-label="GitHub {{ $studentName }}" class="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-[#EDF0FD] hover:bg-[#000B7F] text-[#000B7F] hover:text-white inline-flex items-center justify-center transition-colors">
                         <i class="fa-brands fa-github text-[16px]" aria-hidden="true"></i>
                     </a>
-                    <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram {{ $studentName }}" class="w-10 h-10 rounded-full bg-[#FFF0D9] hover:bg-[#5C3400] text-[#5C3400] hover:text-white inline-flex items-center justify-center transition-colors">
+                    <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram {{ $studentName }}" class="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-[#FFF0D9] hover:bg-[#5C3400] text-[#5C3400] hover:text-white inline-flex items-center justify-center transition-colors">
                         <i class="fa-brands fa-instagram text-[16px]" aria-hidden="true"></i>
                     </a>
-                    <a href="https://wa.me/" target="_blank" rel="noopener noreferrer" title="WhatsApp" aria-label="WhatsApp {{ $studentName }}" class="w-10 h-10 rounded-full bg-[#CBF36A]/60 hover:bg-[#143D2D] text-[#143D2D] hover:text-white inline-flex items-center justify-center transition-colors">
+                    <a href="https://wa.me/" target="_blank" rel="noopener noreferrer" title="WhatsApp" aria-label="WhatsApp {{ $studentName }}" class="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-[#CBF36A]/60 hover:bg-[#143D2D] text-[#143D2D] hover:text-white inline-flex items-center justify-center transition-colors">
                         <i class="fa-brands fa-whatsapp text-[16px]" aria-hidden="true"></i>
                     </a>
                 </div>
@@ -343,8 +343,8 @@
         const panelProfil = document.getElementById('panel-profil');
         const panelCv = document.getElementById('panel-cv');
 
-        const activeCls = 'pf-tab px-4 py-2 min-h-[40px] rounded-full font-label-md text-label-md font-semibold bg-[#000B7F] text-[#FFFFFF] whitespace-nowrap';
-        const idleCls = 'pf-tab px-4 py-2 min-h-[40px] rounded-full font-label-md text-label-md font-semibold bg-transparent text-[#000B7F] hover:bg-white/70 whitespace-nowrap';
+        const activeCls = 'pf-tab px-4 py-2 min-h-[44px] rounded-full font-label-md text-label-md font-semibold bg-[#000B7F] text-[#FFFFFF] whitespace-nowrap';
+        const idleCls = 'pf-tab px-4 py-2 min-h-[44px] rounded-full font-label-md text-label-md font-semibold bg-transparent text-[#000B7F] hover:bg-white/70 whitespace-nowrap';
 
         if (tabProfil && tabCv) {
             tabProfil.className = isProfil ? activeCls : idleCls;

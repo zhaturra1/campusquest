@@ -15,10 +15,14 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        $student = User::with('badges')->where('role', 'mahasiswa')->orderByDesc('xp')->first();
+        $student = auth()->user()
+            ? User::with('badges')->find(auth()->id())
+            : User::with('badges')->where('role', 'mahasiswa')->orderByDesc('xp')->first();
         $allBadges = Badge::all();
         $activeMissions = Mission::where('is_active', true)->take(3)->get();
-        $totalApproved = Submission::where('status', 'Disetujui')->count();
+        $totalApproved = $student
+            ? Submission::where('user_id', $student->id)->where('status', 'Disetujui')->count()
+            : Submission::where('status', 'Disetujui')->count();
         $studentRank = User::where('role', 'mahasiswa')
             ->where('xp', '>', $student ? $student->xp : 0)
             ->count() + 1;

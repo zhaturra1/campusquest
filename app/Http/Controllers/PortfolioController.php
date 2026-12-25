@@ -21,7 +21,7 @@ class PortfolioController extends Controller
 
         $student = $selectedNim
             ? $students->firstWhere('nim', $selectedNim)
-            : $students->firstWhere('nim', '103032400035');
+            : ($students->firstWhere('id', auth()->id()) ?? $students->first());
 
         if (! $student) {
             $student = $students->first();

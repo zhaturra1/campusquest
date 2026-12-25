@@ -45,6 +45,7 @@ Buka aplikasi di `http://127.0.0.1:8000`.
 - [02. Panduan Frontend, Struktur View & Hak Akses Halaman](docs/02-Frontend-dan-Akses-Halaman.md)
 - [03. ERD, Kamus Data, Use Case, Sequence & Matriks RBAC](docs/03-Backend-ERD-dan-RBAC.md)
 - [04. Progress Tugas Besar & Preview Halaman](docs/04-Progress-Tubes-dan-Preview-Halaman.md)
+- [05. Ketentuan XP, Level, Badge & Poin Tim](docs/05-Ketentuan-XP-Level-dan-Badge.md)
 - [DESIGN.md](DESIGN.md) (Palet warna Navy-Blue-Lime, tipografi, dan standar komponen UI)
 - [CONTRIBUTING.md](CONTRIBUTING.md) (Pembagian Epic, branch, dan alur Git Kelompok 5)
 

@@ -25,7 +25,7 @@ class TeamController extends Controller
         $memberIds = $primaryTeam ? $primaryTeam->members->pluck('id')->all() : [];
         $availableStudents = $students->reject(fn ($s) => in_array($s->id, $memberIds, true))->values();
 
-        $currentPic = $students->firstWhere('nim', '103032400041') ?? $students->first();
+        $currentPic = auth()->user() ?? $students->first();
         $declinedIds = $request->session()->get('declined_team_ids', []);
         $pendingInvites = $currentPic
             ? $teams->filter(fn ($t) => ! $t->members->contains('id', $currentPic->id) && ! in_array($t->id, $declinedIds, true))->values()
@@ -41,8 +41,7 @@ class TeamController extends Controller
             'quest_target' => 'required|string|max:140',
         ]);
 
-        $leader = User::where('nim', '103032400041')->first()
-            ?? User::where('role', 'mahasiswa')->first();
+        $leader = auth()->user() ?? User::where('role', 'mahasiswa')->first();
 
         $team = Team::create([
             'name' => trim($validated['name']),
@@ -104,8 +103,7 @@ class TeamController extends Controller
             'action' => 'required|in:accept,decline',
         ]);
 
-        $currentPic = User::where('nim', '103032400041')->first()
-            ?? User::where('role', 'mahasiswa')->first();
+        $currentPic = auth()->user() ?? User::where('role', 'mahasiswa')->first();
 
         if ($validated['action'] === 'accept' && $currentPic) {
             $team->members()->syncWithoutDetaching([

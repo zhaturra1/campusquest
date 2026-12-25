@@ -25,9 +25,11 @@
 </head>
 <body class="bg-surface-body font-body-md text-on-surface antialiased overflow-x-hidden">
     @php
-        $navStudent = \App\Models\User::where('role', 'mahasiswa')->orderByDesc('xp')->first();
-        $navInitials = $navStudent ? collect(explode(' ', $navStudent->name))->map(fn($w) => strtoupper(substr($w, 0, 1)))->take(2)->implode('') : 'CQ';
-        $navPendingCount = \App\Models\Submission::where('status', 'Menunggu')->count();
+        $navStudent = auth()->user() ?? \App\Models\User::where('role', 'mahasiswa')->orderByDesc('xp')->first();
+        $navInitials = $navStudent ? collect(explode(' ', $navStudent->name))->filter()->map(fn($w) => strtoupper(substr($w, 0, 1)))->take(2)->implode('') : 'CQ';
+        $navPendingCount = $navStudent
+            ? \App\Models\Submission::where('user_id', $navStudent->id)->where('status', 'Menunggu')->count()
+            : 0;
     @endphp
 
     <div id="mobileSidebarBackdrop" onclick="closeMobileSidebar()" class="fixed inset-0 bg-black/40 z-40 hidden lg:hidden transition-opacity" aria-hidden="true"></div>
@@ -78,10 +80,13 @@
                 <span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
                 <span>Beranda Publik</span>
             </a>
-            <a class="flex items-center gap-3.5 px-4 py-2.5 min-h-[44px] rounded-full text-on-surface-variant hover:bg-error-container/50 hover:text-error transition-all font-label-lg text-label-lg" href="{{ route('login') }}">
-                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>
-                <span>Keluar</span>
-            </a>
+            <form action="{{ route('logout') }}" method="POST">
+                @csrf
+                <button type="submit" class="w-full flex items-center gap-3.5 px-4 py-2.5 min-h-[44px] rounded-full text-on-surface-variant hover:bg-error-container/50 hover:text-error transition-all font-label-lg text-label-lg text-left">
+                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>
+                    <span>Keluar</span>
+                </button>
+            </form>
         </nav>
 
         <div class="mt-auto pt-4">
@@ -92,7 +97,7 @@
                     </div>
                     <div>
                         <p class="font-label-md text-label-md text-text-primary leading-tight">S1 Teknologi Informasi</p>
-                        <p class="font-body-sm text-body-sm text-text-muted leading-tight">Kelompok 5 • Tel-U</p>
+                        <p class="font-body-sm text-body-sm text-text-muted leading-tight">Telkom University</p>
                     </div>
                 </div>
                 <span class="material-symbols-outlined text-badge-violet text-[18px]" aria-hidden="true">verified</span>
@@ -142,7 +147,6 @@
         </main>
     </div>
 
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js" defer></script>
     <script>
         function openMobileSidebar() {
             const sidebar = document.getElementById('appSidebar');

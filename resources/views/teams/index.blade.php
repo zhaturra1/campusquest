@@ -26,12 +26,12 @@
             <div class="inline-flex items-center p-1 rounded-full bg-[#EDF0FD] border border-[#C2CDFF] shrink-0" role="tablist" aria-label="Pilih Tab Kolaborasi">
                 <button type="button" role="tab" aria-selected="{{ $initialTab === 'komunitas' ? 'true' : 'false' }}" aria-controls="panel-komunitas" id="tab-komunitas"
                     onclick="switchTeamsTab('komunitas')"
-                    class="tm-tab px-4 py-2 min-h-[40px] rounded-full font-label-md text-label-md font-semibold whitespace-nowrap {{ $initialTab === 'komunitas' ? 'bg-[#000B7F] text-[#FFFFFF]' : 'bg-transparent text-[#000B7F] hover:bg-white/70' }}">
+                    class="tm-tab px-4 py-2 min-h-[44px] rounded-full font-label-md text-label-md font-semibold whitespace-nowrap {{ $initialTab === 'komunitas' ? 'bg-[#000B7F] text-[#FFFFFF]' : 'bg-transparent text-[#000B7F] hover:bg-white/70' }}">
                     Komunitas Chat
                 </button>
                 <button type="button" role="tab" aria-selected="{{ $initialTab === 'tim' ? 'true' : 'false' }}" aria-controls="panel-tim" id="tab-tim"
                     onclick="switchTeamsTab('tim')"
-                    class="tm-tab px-4 py-2 min-h-[40px] rounded-full font-label-md text-label-md font-semibold whitespace-nowrap inline-flex items-center gap-1.5 {{ $initialTab === 'tim' ? 'bg-[#000B7F] text-[#FFFFFF]' : 'bg-transparent text-[#000B7F] hover:bg-white/70' }}">
+                    class="tm-tab px-4 py-2 min-h-[44px] rounded-full font-label-md text-label-md font-semibold whitespace-nowrap inline-flex items-center gap-1.5 {{ $initialTab === 'tim' ? 'bg-[#000B7F] text-[#FFFFFF]' : 'bg-transparent text-[#000B7F] hover:bg-white/70' }}">
                     <span>Tim Saya</span>
                     <span class="px-1.5 py-0.5 rounded-full bg-[#CBF36A] text-[#143D2D] text-[11px] font-bold leading-none">{{ $teams->count() }}</span>
                 </button>
@@ -83,7 +83,7 @@
                     @foreach(['Semua', 'Proyek & Lomba', 'Olahraga', 'E-Sport', 'Organisasi', 'Siap Gabung'] as $idx => $tag)
                         <button type="button" role="tab" aria-selected="{{ $idx === 0 ? 'true' : 'false' }}"
                             onclick="filterChatTag('{{ $tag }}', this)"
-                            class="chat-tag-btn px-3.5 py-1.5 min-h-[36px] rounded-full font-label-sm text-[12px] font-semibold shrink-0 {{ $idx === 0 ? 'bg-[#000B7F] text-[#FFFFFF]' : 'bg-[#EDF0FD] text-[#000B7F] hover:bg-[#C2CDFF]' }}">
+                            class="chat-tag-btn px-3.5 py-2 min-h-[44px] rounded-full font-label-sm text-[12px] font-semibold shrink-0 {{ $idx === 0 ? 'bg-[#000B7F] text-[#FFFFFF]' : 'bg-[#EDF0FD] text-[#000B7F] hover:bg-[#C2CDFF]' }}">
                             {{ $tag }}
                         </button>
                     @endforeach
@@ -233,14 +233,14 @@
                                 <form action="{{ route('teams.respond', $invite) }}" method="POST">
                                     @csrf
                                     <input type="hidden" name="action" value="accept"/>
-                                    <button type="submit" class="px-3.5 py-1.5 min-h-[38px] rounded-full bg-[#CBF36A] text-[#143D2D] font-label-sm text-[12px] font-bold">
+                                    <button type="submit" class="px-3.5 py-2 min-h-[44px] rounded-full bg-[#CBF36A] text-[#143D2D] font-label-sm text-[12px] font-bold">
                                         Terima
                                     </button>
                                 </form>
                                 <form action="{{ route('teams.respond', $invite) }}" method="POST">
                                     @csrf
                                     <input type="hidden" name="action" value="decline"/>
-                                    <button type="submit" class="px-3.5 py-1.5 min-h-[38px] rounded-full bg-surface-container-low text-text-muted hover:text-error font-label-sm text-[12px] font-semibold">
+                                    <button type="submit" class="px-3.5 py-2 min-h-[44px] rounded-full bg-surface-container-low text-text-muted hover:text-error font-label-sm text-[12px] font-semibold">
                                         Tolak
                                     </button>
                                 </form>
@@ -294,10 +294,10 @@
         const panelK = document.getElementById('panel-komunitas');
         const panelT = document.getElementById('panel-tim');
 
-        const activeK = 'tm-tab px-4 py-2 min-h-[40px] rounded-full font-label-md text-label-md font-semibold whitespace-nowrap bg-[#000B7F] text-[#FFFFFF]';
-        const idleK = 'tm-tab px-4 py-2 min-h-[40px] rounded-full font-label-md text-label-md font-semibold whitespace-nowrap bg-transparent text-[#000B7F] hover:bg-white/70';
-        const activeT = 'tm-tab px-4 py-2 min-h-[40px] rounded-full font-label-md text-label-md font-semibold whitespace-nowrap inline-flex items-center gap-1.5 bg-[#000B7F] text-[#FFFFFF]';
-        const idleT = 'tm-tab px-4 py-2 min-h-[40px] rounded-full font-label-md text-label-md font-semibold whitespace-nowrap inline-flex items-center gap-1.5 bg-transparent text-[#000B7F] hover:bg-white/70';
+        const activeK = 'tm-tab px-4 py-2 min-h-[44px] rounded-full font-label-md text-label-md font-semibold whitespace-nowrap bg-[#000B7F] text-[#FFFFFF]';
+        const idleK = 'tm-tab px-4 py-2 min-h-[44px] rounded-full font-label-md text-label-md font-semibold whitespace-nowrap bg-transparent text-[#000B7F] hover:bg-white/70';
+        const activeT = 'tm-tab px-4 py-2 min-h-[44px] rounded-full font-label-md text-label-md font-semibold whitespace-nowrap inline-flex items-center gap-1.5 bg-[#000B7F] text-[#FFFFFF]';
+        const idleT = 'tm-tab px-4 py-2 min-h-[44px] rounded-full font-label-md text-label-md font-semibold whitespace-nowrap inline-flex items-center gap-1.5 bg-transparent text-[#000B7F] hover:bg-white/70';
 
         if (tabK && tabT) {
             tabK.className = isKomunitas ? activeK : idleK;
@@ -504,10 +504,10 @@
         window.filterChatTag = function (tag, btnEl) {
             activeTag = tag;
             document.querySelectorAll('.chat-tag-btn').forEach(b => {
-                b.className = 'chat-tag-btn px-3.5 py-1.5 min-h-[36px] rounded-full font-label-sm text-[12px] font-semibold shrink-0 bg-[#EDF0FD] text-[#000B7F] hover:bg-[#C2CDFF]';
+                b.className = 'chat-tag-btn px-3.5 py-2 min-h-[44px] rounded-full font-label-sm text-[12px] font-semibold shrink-0 bg-[#EDF0FD] text-[#000B7F] hover:bg-[#C2CDFF]';
                 b.setAttribute('aria-selected', 'false');
             });
-            btnEl.className = 'chat-tag-btn px-3.5 py-1.5 min-h-[36px] rounded-full font-label-sm text-[12px] font-semibold shrink-0 bg-[#000B7F] text-[#FFFFFF]';
+            btnEl.className = 'chat-tag-btn px-3.5 py-2 min-h-[44px] rounded-full font-label-sm text-[12px] font-semibold shrink-0 bg-[#000B7F] text-[#FFFFFF]';
             btnEl.setAttribute('aria-selected', 'true');
             renderChat();
         };

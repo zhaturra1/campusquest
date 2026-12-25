@@ -17,18 +17,37 @@ class CampusQuestUiHighFixesTest extends TestCase
     {
         $this->seed(DatabaseSeeder::class);
 
-        foreach (['/', '/login', '/dashboard', '/missions', '/submissions', '/admin/submissions', '/leaderboard', '/teams', '/portfolio'] as $uri) {
+        // Public pages accessible without auth
+        foreach (['/', '/login', '/register'] as $uri) {
             $res = $this->get($uri);
             $res->assertOk();
             $res->assertDontSee('cdn.tailwindcss.com');
             $res->assertSee('css/tailwind.css');
         }
 
-        $this->get('/')->assertSee('Masuk Portal SSO')->assertSee('9,820');
-        $this->get('/dashboard')->assertDontSee('admin/submissions');
-        $this->get('/admin/submissions')->assertDontSee('Ke Portal Mahasiswa');
+        // Internal pages redirect guests to /login
+        $this->get('/dashboard')->assertRedirect('/login');
+        $this->get('/admin/submissions')->assertRedirect('/login');
 
-        $student = User::where('nim', '103032400078')->firstOrFail();
+        // Login as Mahasiswa (Anggita, so invite response test matches)
+        $student = User::where('nim', '103032400041')->firstOrFail();
+        $this->post('/login', [
+            'identifier' => $student->nim,
+            'password' => 'password123',
+        ])->assertRedirect('/dashboard');
+
+        foreach (['/dashboard', '/missions', '/submissions', '/leaderboard', '/teams', '/portfolio'] as $uri) {
+            $res = $this->get($uri);
+            $res->assertOk();
+            $res->assertDontSee('cdn.tailwindcss.com');
+            $res->assertDontSee('jquery-3.7.1.min.js');
+            $res->assertSee('css/tailwind.css');
+        }
+
+        // Student cannot access Admin portal (FR-12)
+        $this->get('/admin/submissions')->assertForbidden();
+        $this->get('/dashboard')->assertDontSee('admin/submissions');
+
         $mission = Mission::firstOrFail();
 
         $this->post('/submissions', [
@@ -90,5 +109,35 @@ class CampusQuestUiHighFixesTest extends TestCase
             ->assertOk()
             ->assertSee($mission->title)
             ->assertSee('Sudah Diikuti');
+
+        // Logout & Login as Admin
+        $this->post('/logout')->assertRedirect('/');
+        $this->post('/login', [
+            'identifier' => 'NIP-99001',
+            'password' => 'password123',
+        ])->assertRedirect('/admin/submissions');
+
+        $this->get('/admin/submissions')
+            ->assertOk()
+            ->assertDontSee('Ke Portal Mahasiswa')
+            ->assertDontSee('Basis Data Aktif SQLite');
+
+        // Logout & test Registration (FR-01 to FR-05)
+        $this->post('/logout')->assertRedirect('/');
+        $this->post('/register', [
+            'name' => 'Raka Pratama',
+            'nim' => '103032400199',
+            'email' => 'raka@student.telkomuniversity.ac.id',
+            'faculty' => 'Fakultas Informatika',
+            'password' => 'secret123',
+            'password_confirmation' => 'secret123',
+        ])->assertRedirect('/dashboard');
+
+        $this->assertDatabaseHas('users', [
+            'nim' => '103032400199',
+            'role' => 'mahasiswa',
+            'xp' => 0,
+            'level' => 1,
+        ]);
     }
 }

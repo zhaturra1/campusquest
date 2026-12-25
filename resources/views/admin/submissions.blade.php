@@ -63,10 +63,13 @@
 
                 <div class="my-2 border-t border-white/15"></div>
 
-                <a class="flex items-center gap-space-sm px-space-md py-space-sm min-h-[44px] rounded-full text-[#C2CDFF] hover:bg-white/10 hover:text-white transition-all font-label-lg" href="{{ route('login') }}">
-                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>
-                    <span>Keluar Admin</span>
-                </a>
+                <form action="{{ route('logout') }}" method="POST">
+                    @csrf
+                    <button type="submit" class="w-full flex items-center gap-space-sm px-space-md py-space-sm min-h-[44px] rounded-full text-[#C2CDFF] hover:bg-white/10 hover:text-white transition-all font-label-lg text-left">
+                        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>
+                        <span>Keluar Admin</span>
+                    </button>
+                </form>
             </nav>
         </div>
         <div class="p-3.5 rounded-2xl bg-white/10 flex items-center gap-2.5">
@@ -103,123 +106,37 @@
 
         <main class="relative pt-20 w-full px-4 lg:px-gutter bg-background">
             <div class="flex flex-col w-full pb-space-2xl">
-                <header class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md mb-space-xl">
-                    <div class="flex flex-col gap-1 max-w-2xl">
-                        <div class="flex flex-wrap items-center gap-space-xs">
-                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-pastel-lavender-start text-badge-violet font-label-sm text-label-sm">
-                                PIC: Nayla Assyifa (103032400078) • Epic 1
-                            </span>
-                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
-                                Basis Data Aktif SQLite
-                            </span>
-                        </div>
-                        <h1 class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">
-                            Dashboard Validasi &amp; Persetujuan Misi
+                <header class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
+                    <div class="space-y-1">
+                        <h1 class="font-headline-lg text-headline-lg text-[#000B7F] font-bold tracking-tight">
+                            Validasi Pengajuan Misi
                         </h1>
-                        <p class="font-body-md text-body-md text-text-muted leading-relaxed">
-                            Evaluasi berkas pengajuan mahasiswa Kelompok 5 untuk menyetujui perolehan XP secara langsung ke database dan memperbarui portofolio prestasi.
+                        <p class="font-body-md text-body-md text-text-muted">
+                            Periksa bukti partisipasi mahasiswa lalu setujui atau tolak pengajuan.
                         </p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 shrink-0">
+                        <span class="px-3.5 py-1.5 rounded-full bg-[#FFF0D9] text-[#5C3400] font-label-sm text-label-sm font-bold">
+                            <span id="metricPendingCount">{{ $pendingCount }}</span> Menunggu
+                        </span>
+                        <span class="px-3.5 py-1.5 rounded-full bg-[#CBF36A] text-[#143D2D] font-label-sm text-label-sm font-bold">
+                            <span id="metricApprovedCount">{{ $approvedCount }}</span> Disetujui
+                        </span>
+                        <span class="px-3.5 py-1.5 rounded-full bg-[#FFDAD6] text-[#93000A] font-label-sm text-label-sm font-bold">
+                            <span id="metricRejectedCount">{{ $rejectedCount }}</span> Ditolak
+                        </span>
+                        <span class="px-3.5 py-1.5 rounded-full bg-[#EDF0FD] text-[#000B7F] font-label-sm text-label-sm font-bold">
+                            +<span id="metricDistributedXp">{{ number_format($totalDistributedXp) }}</span> XP Cair
+                        </span>
                     </div>
                 </header>
 
                 @if(session('success'))
-                    <div role="alert" class="mb-6 p-4 rounded-2xl bg-badge-emerald/15 border border-badge-emerald/30 text-badge-emerald font-label-md text-label-md flex items-center gap-3">
+                    <div role="alert" class="mb-6 p-4 rounded-2xl bg-[#CBF36A] text-[#143D2D] font-label-md text-label-md font-semibold flex items-center gap-3">
                         <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check_circle</span>
                         <span>{{ session('success') }}</span>
                     </div>
                 @endif
-
-                <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-space-md mb-space-xl">
-                    <div class="relative p-space-md rounded-2xl bg-surface-card shadow-xs flex flex-col justify-between overflow-hidden">
-                        <div class="flex items-start justify-between">
-                            <div>
-                                <span class="font-label-md text-label-md text-text-muted">Menunggu Validasi</span>
-                                <div class="flex items-baseline gap-space-xs mt-1">
-                                    <h2 id="metricPendingCount" class="font-headline-xl text-headline-xl text-on-surface font-bold">{{ $pendingCount }}</h2>
-                                    <span class="font-label-sm text-label-sm text-text-muted">Pengajuan</span>
-                                </div>
-                            </div>
-                            <div class="w-10 h-10 rounded-full bg-[#FEF9E7] flex items-center justify-center text-badge-gold">
-                                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">hourglass_top</span>
-                            </div>
-                        </div>
-                        <div class="flex items-center justify-between mt-space-md pt-space-xs">
-                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FEF9E7] text-badge-gold font-label-sm text-label-sm font-semibold">
-                                Antrean Aktif
-                            </span>
-                            <span class="font-label-sm text-label-sm text-text-muted">Perlu Evaluasi</span>
-                        </div>
-                        <div class="absolute bottom-0 left-0 right-0 h-1 bg-badge-gold/60"></div>
-                    </div>
-
-                    <div class="relative p-space-md rounded-2xl bg-surface-card shadow-xs flex flex-col justify-between overflow-hidden">
-                        <div class="flex items-start justify-between">
-                            <div>
-                                <span class="font-label-md text-label-md text-text-muted">Total Disetujui</span>
-                                <div class="flex items-baseline gap-space-xs mt-1">
-                                    <h2 id="metricApprovedCount" class="font-headline-xl text-headline-xl text-on-surface font-bold">{{ $approvedCount }}</h2>
-                                    <span class="font-label-sm text-label-sm text-text-muted">Berkas</span>
-                                </div>
-                            </div>
-                            <div class="w-10 h-10 rounded-full bg-badge-emerald/15 flex items-center justify-center text-badge-emerald">
-                                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">verified_user</span>
-                            </div>
-                        </div>
-                        <div class="flex items-center justify-between mt-space-md pt-space-xs">
-                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-badge-emerald/15 text-badge-emerald font-label-sm text-label-sm font-semibold">
-                                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">bolt</span> +<span id="metricDistributedXp">{{ number_format($totalDistributedXp) }}</span> XP Cair
-                            </span>
-                            <span class="font-label-sm text-label-sm text-badge-emerald">Tercatat di DB</span>
-                        </div>
-                        <div class="absolute bottom-0 left-0 right-0 h-1 bg-badge-emerald"></div>
-                    </div>
-
-                    <div class="relative p-space-md rounded-2xl bg-surface-card shadow-xs flex flex-col justify-between overflow-hidden">
-                        <div class="flex items-start justify-between">
-                            <div>
-                                <span class="font-label-md text-label-md text-text-muted">Perlu Revisi / Ditolak</span>
-                                <div class="flex items-baseline gap-space-xs mt-1">
-                                    <h2 id="metricRejectedCount" class="font-headline-xl text-headline-xl text-error font-bold">{{ $rejectedCount }}</h2>
-                                    <span class="font-label-sm text-label-sm text-text-muted">Pengajuan</span>
-                                </div>
-                            </div>
-                            <div class="w-10 h-10 rounded-full bg-error-container flex items-center justify-center text-error">
-                                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">assignment_late</span>
-                            </div>
-                        </div>
-                        <div class="flex items-center justify-between mt-space-md pt-space-xs">
-                            <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm font-semibold">
-                                Evaluasi Berkas
-                            </span>
-                            <span class="font-label-sm text-label-sm text-text-muted">Menunggu Perbaikan</span>
-                        </div>
-                        <div class="absolute bottom-0 left-0 right-0 h-1 bg-error"></div>
-                    </div>
-
-                    <div class="relative p-space-md rounded-2xl bg-surface-card shadow-xs flex flex-col justify-between overflow-hidden">
-                        <div class="flex items-start justify-between">
-                            <div>
-                                <span class="font-label-md text-label-md text-text-muted">Total Pengajuan Masuk</span>
-                                <div class="flex items-baseline gap-space-xs mt-1">
-                                    <h2 class="font-headline-xl text-headline-xl text-badge-violet font-bold">{{ $submissions->count() }}</h2>
-                                    <span class="font-label-sm text-label-sm text-text-muted">Total Data</span>
-                                </div>
-                            </div>
-                            <div class="w-10 h-10 rounded-full bg-pastel-lavender-start flex items-center justify-center text-badge-violet">
-                                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">folder_open</span>
-                            </div>
-                        </div>
-                        <div class="flex items-center justify-between mt-space-md pt-space-xs">
-                            <span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-text-muted">
-                                {{ $missions->count() }} Misi Katalog Aktif
-                            </span>
-                            <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-badge-emerald/15 text-badge-emerald font-label-sm text-label-sm font-bold">
-                                Sinkron
-                            </span>
-                        </div>
-                        <div class="absolute bottom-0 left-0 right-0 h-1 bg-badge-violet"></div>
-                    </div>
-                </section>
 
                 <div class="grid grid-cols-1 xl:grid-cols-12 gap-space-lg items-start">
                     <div class="xl:col-span-8 flex flex-col gap-space-md">
@@ -243,7 +160,7 @@
                             <div class="relative w-full">
                                 <label for="queueSearchInput" class="sr-only">Cari nama mahasiswa, NIM, atau judul quest</label>
                                 <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]" aria-hidden="true">manage_search</span>
-                                <input class="w-full pl-11 pr-space-md py-2.5 bg-surface-container-lowest rounded-xl font-body-sm text-body-sm text-on-surface placeholder:text-text-muted focus:ring-2 focus:ring-primary shadow-sm" id="queueSearchInput" oninput="handleQuickSearch(this.value)" placeholder="Cari nama mahasiswa Kelompok 5, NIM, atau judul quest..." type="search">
+                                <input class="w-full pl-11 pr-space-md py-2.5 bg-surface-container-lowest rounded-xl font-body-sm text-body-sm text-on-surface placeholder:text-text-muted focus:ring-2 focus:ring-primary shadow-sm" id="queueSearchInput" oninput="handleQuickSearch(this.value)" placeholder="Cari nama mahasiswa, NIM, atau judul kegiatan..." type="search">
                             </div>
                         </div>
 

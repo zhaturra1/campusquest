@@ -48,8 +48,8 @@ class LeaderboardController extends Controller
             ->take(4)
             ->get();
 
-        // Active demo student matches header profile (Nathasya), fallback to top player
-        $myIndex = $players->search(fn ($p) => $p->nim === '103032400001');
+        $authId = auth()->id();
+        $myIndex = $authId ? $players->search(fn ($p) => $p->id === $authId) : false;
         if ($myIndex === false && $players->isNotEmpty()) {
             $myIndex = 0;
         }

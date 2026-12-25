@@ -107,7 +107,7 @@
     </main>
 
     <footer class="px-6 py-4 text-center text-[12px] text-[#334155]">
-        Halaman pendaftaran mitra penyelenggara • Terintegrasi dengan CampusQuest Kelompok 5
+        Halaman pendaftaran mitra penyelenggara • Terintegrasi dengan CampusQuest Telkom University
     </footer>
 
     <script>

@@ -128,7 +128,7 @@
                     <label class="font-label-md text-label-md text-text-primary font-semibold" for="select-student">Mahasiswa <span class="text-error">*</span></label>
                     <select name="user_id" id="select-student" class="w-full px-4 py-3 rounded-xl bg-surface-container-low border border-transparent focus:border-[#0047BB] font-body-md text-body-md text-text-primary focus:bg-surface-card focus:ring-2 focus:ring-primary/25 transition-all cursor-pointer" required>
                         @foreach($students as $stu)
-                            <option value="{{ $stu->id }}" {{ $stu->nim === '103032400078' ? 'selected' : '' }}>
+                            <option value="{{ $stu->id }}" {{ (auth()->id() ? $stu->id === auth()->id() : $stu->nim === '103032400078') ? 'selected' : '' }}>
                                 {{ $stu->name }} ({{ $stu->nim }})
                             </option>
                         @endforeach

@@ -47,7 +47,7 @@ class SubmissionController extends Controller
 
         $student = isset($validated['user_id'])
             ? User::find($validated['user_id'])
-            : User::where('role', 'mahasiswa')->first();
+            : (auth()->user() ?? User::where('role', 'mahasiswa')->first());
 
         $baseNotes = trim((string) ($validated['notes'] ?? ''));
         $rolePrefix = ! empty($validated['participation_role']) ? "[Peran: {$validated['participation_role']}]" : '';
