@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" fill="none">
+  <rect width="640" height="360" fill="#FFF0D9"/>
+  <circle cx="110" cy="84" r="96" fill="#CBF36A" fill-opacity="0.5"/>
+  <circle cx="556" cy="290" r="110" fill="#D6DDFB"/>
+  <path d="M90 112Q320 156 550 112" stroke="#000B7F" stroke-width="3" stroke-dasharray="6 6"/>
+  <polygon points="150,122 174,158 194,126" fill="#0096FF"/>
+  <polygon points="240,132 262,168 286,134" fill="#CBF36A"/>
+  <polygon points="354,134 378,168 400,132" fill="#0047BB"/>
+  <polygon points="446,126 466,158 490,122" fill="#0096FF"/>
+  <rect x="234" y="154" width="172" height="154" rx="24" fill="#FFFFFF" stroke="#C2CDFF" stroke-width="3"/>
+  <rect x="292" y="138" width="56" height="24" rx="12" fill="#000B7F"/>
+  <circle cx="320" cy="212" r="24" fill="#0096FF"/>
+  <path d="M276 280C284 252 356 252 364 280" fill="#000B7F"/>
+  <rect x="266" y="286" width="108" height="10" rx="5" fill="#CBF36A"/>
+</svg>
