@@ -21,7 +21,7 @@
         <span id="toastMessage">Tautan portofolio disalin ke clipboard!</span>
     </div>
 
-    <div class="w-full mb-8 flex flex-col xl:flex-row items-start xl:items-center justify-between gap-6">
+    <div class="no-print w-full mb-8 flex flex-col xl:flex-row items-start xl:items-center justify-between gap-6">
         <div class="space-y-1.5 max-w-2xl">
             <div class="inline-flex items-center gap-2 px-3 py-1 bg-surface-container rounded-full text-text-muted font-label-sm text-label-sm uppercase tracking-wider">
                 <span class="w-2 h-2 rounded-full bg-badge-emerald"></span>
@@ -48,15 +48,15 @@
                 <span class="material-symbols-outlined text-[18px] text-primary group-hover:scale-110 transition-transform" aria-hidden="true">share</span>
                 <span>Bagikan Tautan</span>
             </button>
-            <button type="button" class="inline-flex items-center gap-2 px-6 py-2.5 min-h-[44px] bg-gradient-to-r from-primary-container to-secondary text-surface-card rounded-full font-label-lg text-label-lg shadow-[0_4px_16px_rgba(108,92,231,0.28)] hover:brightness-105 transition-all" id="btnExportPdf">
+            <button type="button" class="inline-flex items-center gap-2 px-6 py-2.5 min-h-[44px] bg-gradient-to-r from-primary-container to-secondary text-surface-card rounded-full font-label-lg text-label-lg shadow-[0_4px_16px_rgba(0,71,187,0.25)] hover:brightness-105 transition-all" id="btnExportPdf">
                 <span class="material-symbols-outlined text-[19px]" aria-hidden="true">download</span>
                 <span>Cetak / Export PDF</span>
             </button>
         </div>
     </div>
 
-    <div class="relative w-full max-w-5xl mx-auto">
-        <div class="w-full bg-surface-card rounded-[24px] p-6 sm:p-8 md:p-12 shadow-[0_12px_40px_-6px_rgba(108,92,231,0.08),0_4px_12px_-2px_rgba(0,0,0,0.02)] space-y-10">
+    <div class="relative w-full max-w-5xl mx-auto" id="portfolioPrintableSheet">
+        <div class="w-full bg-surface-card border border-border-subtle rounded-[28px] p-6 sm:p-8 md:p-12 space-y-10">
             <div class="relative flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-8 bg-gradient-to-br from-pastel-lavender-start/50 via-transparent to-pastel-lavender-end/30 p-6 md:p-8 rounded-[20px]">
                 <div class="flex flex-col sm:flex-row items-start sm:items-center gap-6">
                     <div class="relative group shrink-0">
@@ -86,7 +86,7 @@
                     </div>
                 </div>
                 <div class="flex flex-row md:flex-col items-start md:items-end gap-2 w-full md:w-auto pt-2 md:pt-0">
-                    <a class="inline-flex items-center gap-2 px-3 py-1.5 bg-surface-card hover:bg-pastel-lavender-start text-on-surface-variant font-label-sm text-label-sm rounded-full shadow-sm transition-colors" href="mailto:{{ $studentEmail }}">
+                    <a class="inline-flex items-center gap-2 px-3.5 py-2 min-h-[44px] bg-surface-card hover:bg-pastel-lavender-start text-on-surface-variant font-label-sm text-label-sm rounded-full shadow-sm transition-colors" href="mailto:{{ $studentEmail }}">
                         <span class="material-symbols-outlined text-[15px] text-badge-sky" aria-hidden="true">alternate_email</span>
                         <span>{{ $studentEmail }}</span>
                     </a>
@@ -191,7 +191,7 @@
                             :xp="$badge->min_xp"
                             :earned="true"
                             :compact="false"
-                            :showHaptic="true"
+                            :showStatus="true"
                         />
                     @empty
                         <div class="col-span-full p-6 bg-surface-body rounded-[18px] text-center text-text-muted font-body-sm text-body-sm">
@@ -236,7 +236,7 @@
 
     <div class="no-print space-y-8 mt-8">
         <x-gamification.rank-journey :currentXp="$studentXp" :currentLevel="$studentLevel" />
-        <x-gamification.badge-gallery :limit="12" />
+        <x-gamification.badge-gallery :limit="12" :earnedBadges="$earnedBadges" :studentXp="$studentXp" />
     </div>
 
     <script>

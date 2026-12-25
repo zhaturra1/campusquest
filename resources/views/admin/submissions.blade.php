@@ -8,136 +8,16 @@
     <title>Panel Verifikator &amp; Validasi Misi | CampusQuest</title>
     <link href="https://fonts.googleapis.com" rel="preconnect">
     <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
+    <link href="{{ asset('css/tailwind.css') }}" rel="stylesheet">
     <link href="{{ asset('css/style.css') }}" rel="stylesheet">
     <style>
-        @layer base {
-            html, body { margin: 0; padding: 0; }
-            body { overscroll-behavior: none; }
-            main > :first-child { margin-top: 0 !important; }
-            main > :last-child { margin-bottom: 0 !important; }
-        }
+        html, body { margin: 0; padding: 0; }
+        body { overscroll-behavior: none; }
+        main > :first-child { margin-top: 0 !important; }
+        main > :last-child { margin-bottom: 0 !important; }
     </style>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script id="tailwind-config">
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    colors: {
-                        "on-background": "#191c1d",
-                        "on-secondary-fixed": "#320047",
-                        "on-tertiary-fixed-variant": "#004881",
-                        "secondary-fixed-dim": "#ecb2ff",
-                        "on-error-container": "#93000a",
-                        "surface-container-high": "#e6e8e9",
-                        "surface-container": "#eceeef",
-                        "border-subtle": "#E5E0FA",
-                        "on-tertiary-container": "#f6f8ff",
-                        "badge-sky": "#0369A1",
-                        "on-tertiary": "#ffffff",
-                        "tertiary-fixed-dim": "#a2c9ff",
-                        "on-primary-container": "#faf6ff",
-                        "outline": "#787586",
-                        "tertiary-container": "#0074c9",
-                        "inverse-primary": "#c6bfff",
-                        "on-surface-variant": "#474554",
-                        "on-primary": "#ffffff",
-                        "secondary-container": "#de8ffd",
-                        "secondary-fixed": "#f8d8ff",
-                        "secondary": "#873da6",
-                        "primary-fixed": "#e4dfff",
-                        "surface-dim": "#d8dadb",
-                        "tertiary-fixed": "#d3e4ff",
-                        "pastel-lavender-start": "#F3F4FF",
-                        "on-primary-fixed": "#160066",
-                        "primary-container": "#5341cd",
-                        "inverse-on-surface": "#eff1f2",
-                        "badge-gold": "#92400E",
-                        "primary": "#5341cd",
-                        "text-primary": "#1E272E",
-                        "surface": "#f8fafb",
-                        "on-primary-fixed-variant": "#4029ba",
-                        "badge-emerald": "#047857",
-                        "surface-variant": "#e1e3e4",
-                        "surface-tint": "#5847d2",
-                        "primary-fixed-dim": "#c6bfff",
-                        "background": "#f8fafb",
-                        "on-secondary-fixed-variant": "#6c228c",
-                        "surface-container-low": "#f2f4f5",
-                        "surface-container-highest": "#e1e3e4",
-                        "on-secondary-container": "#661a86",
-                        "surface-body": "#FAFAFA",
-                        "error-container": "#ffdad6",
-                        "on-error": "#ffffff",
-                        "error": "#ba1a1a",
-                        "surface-bright": "#f8fafb",
-                        "tertiary": "#005ba0",
-                        "surface-sidebar": "#F1F3F4",
-                        "on-secondary": "#ffffff",
-                        "on-surface": "#191c1d",
-                        "surface-card": "#FFFFFF",
-                        "surface-container-lowest": "#ffffff",
-                        "text-muted": "#475569",
-                        "inverse-surface": "#2e3132",
-                        "on-tertiary-fixed": "#001c38",
-                        "pastel-lavender-end": "#F9F5FF",
-                        "outline-variant": "#c8c4d7",
-                        "badge-violet": "#5341CD"
-                    },
-                    borderRadius: {
-                        "DEFAULT": "0.25rem",
-                        "lg": "0.5rem",
-                        "xl": "0.75rem",
-                        "full": "9999px"
-                    },
-                    spacing: {
-                        "space-xl": "2rem",
-                        "space-xs": "0.25rem",
-                        "space-md": "1rem",
-                        "margin": "1.5rem",
-                        "gutter": "1.5rem",
-                        "space-sm": "0.5rem",
-                        "gutter-sm": "1rem",
-                        "space-2xl": "3rem",
-                        "margin-lg": "3rem",
-                        "space-lg": "1.5rem",
-                        "margin-sm": "1rem",
-                        "gutter-lg": "2rem"
-                    },
-                    fontFamily: {
-                        "headline-lg-mobile": ["Inter"],
-                        "headline-md": ["Inter"],
-                        "label-sm": ["Inter"],
-                        "headline-sm": ["Inter"],
-                        "headline-xl-mobile": ["Inter"],
-                        "body-lg": ["Inter"],
-                        "body-md": ["Inter"],
-                        "label-lg": ["Inter"],
-                        "headline-xl": ["Inter"],
-                        "headline-lg": ["Inter"],
-                        "body-sm": ["Inter"],
-                        "label-md": ["Inter"]
-                    },
-                    fontSize: {
-                        "headline-lg-mobile": ["22px", {"lineHeight": "30px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
-                        "headline-md": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
-                        "label-sm": ["10px", {"lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "700"}],
-                        "headline-sm": ["16px", {"lineHeight": "24px", "fontWeight": "600"}],
-                        "headline-xl-mobile": ["28px", {"lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "700"}],
-                        "body-lg": ["16px", {"lineHeight": "26px", "fontWeight": "400"}],
-                        "body-md": ["14px", {"lineHeight": "22px", "fontWeight": "400"}],
-                        "label-lg": ["14px", {"lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600"}],
-                        "headline-xl": ["36px", {"lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
-                        "headline-lg": ["28px", {"lineHeight": "36px", "letterSpacing": "-0.015em", "fontWeight": "600"}],
-                        "body-sm": ["12px", {"lineHeight": "18px", "fontWeight": "400"}],
-                        "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600"}]
-                    }
-                }
-            }
-        };
-    </script>
 </head>
 <body class="bg-background font-body-md text-on-surface antialiased overflow-x-hidden">
     @php
@@ -146,7 +26,7 @@
 
     <div id="adminSidebarBackdrop" onclick="closeAdminSidebar()" class="fixed inset-0 bg-black/40 z-40 hidden lg:hidden transition-opacity" aria-hidden="true"></div>
 
-    <aside id="adminSidebar" aria-label="Navigasi Verifikator" class="fixed left-0 top-0 h-full w-72 max-w-[calc(100vw-2rem)] bg-surface-sidebar z-50 flex flex-col justify-between p-gutter -translate-x-full lg:translate-x-0 transition-transform duration-300 shadow-lg lg:shadow-none">
+    <aside id="adminSidebar" aria-label="Navigasi Verifikator" class="fixed left-0 top-0 h-full w-72 max-w-[calc(100vw-2rem)] bg-surface-sidebar border-r border-border-subtle z-50 flex flex-col justify-between p-gutter -translate-x-full lg:translate-x-0 transition-transform duration-300 shadow-lg lg:shadow-none">
         <div class="flex flex-col gap-space-lg">
             <div class="flex items-center justify-between px-space-xs">
                 <a href="{{ route('admin.submissions') }}" class="flex items-center gap-space-sm">
@@ -161,7 +41,7 @@
                 </button>
             </div>
             <nav class="flex flex-col gap-space-xs" aria-label="Menu Verifikator">
-                <button type="button" onclick="filterByTab('all'); closeAdminSidebar();" class="flex items-center justify-between px-space-md py-space-sm min-h-[44px] rounded-xl transition-all group bg-primary-container text-on-primary-container shadow-[0_4px_14px_rgba(108,92,231,0.25)] font-label-lg text-left">
+                <button type="button" onclick="filterByTab('all'); closeAdminSidebar();" class="flex items-center justify-between px-space-md py-space-sm min-h-[44px] rounded-full transition-all group bg-primary-container text-on-primary-container shadow-[0_4px_14px_rgba(0,11,127,0.16)] font-label-lg text-left">
                     <div class="flex items-center gap-space-sm">
                         <span class="material-symbols-outlined text-[20px]" aria-hidden="true">verified</span>
                         <span class="font-label-lg text-label-lg">Antrean Validasi</span>
@@ -197,12 +77,12 @@
     </aside>
 
     <div class="lg:pl-72">
-        <header class="fixed top-0 left-0 lg:left-72 right-0 h-16 bg-surface/95 backdrop-blur-md shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-30 px-4 lg:px-gutter flex items-center justify-between gap-space-md">
+        <header class="fixed top-0 left-0 lg:left-72 right-0 h-16 bg-surface/95 backdrop-blur-md border-b border-border-subtle z-30 px-4 lg:px-gutter flex items-center justify-between gap-space-md">
             <div class="flex items-center gap-3">
                 <button type="button" onclick="openAdminSidebar()" aria-label="Buka Menu Verifikator" aria-controls="adminSidebar" aria-expanded="false" id="adminMenuBtn" class="lg:hidden min-w-[44px] min-h-[44px] rounded-full bg-surface-sidebar hover:bg-pastel-lavender-start flex items-center justify-center text-on-surface">
                     <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
                 </button>
-                <span class="hidden sm:inline-flex px-space-sm py-1 rounded-full bg-pastel-lavender-start text-badge-violet font-label-md text-label-md font-semibold">Portal Verifikator Kampus</span>
+                <span class="hidden sm:inline-flex px-3 py-1 rounded-full bg-secondary-fixed text-on-secondary-container font-label-md text-label-md font-semibold">Portal Verifikator Kampus</span>
                 <div class="relative hidden md:flex items-center w-72">
                     <label for="headerQuickSearch" class="sr-only">Cari Mahasiswa atau NIM</label>
                     <span class="material-symbols-outlined absolute left-3 text-on-surface-variant text-[18px]" aria-hidden="true">search</span>
@@ -353,16 +233,16 @@
                         <div class="p-space-md rounded-2xl bg-surface-card shadow-xs flex flex-col gap-space-md">
                             <div class="flex flex-wrap items-center justify-between gap-space-sm pb-space-sm">
                                 <div class="flex flex-wrap items-center gap-space-xs bg-surface-container-low p-1 rounded-full" role="tablist" aria-label="Filter Status Pengajuan">
-                                    <button type="button" class="tab-btn px-space-md py-2 min-h-[40px] rounded-full bg-surface-card text-on-surface font-label-sm text-label-sm shadow-sm font-bold transition-all" id="tab-all" onclick="filterByTab('all')">
+                                    <button type="button" role="tab" aria-selected="true" class="tab-btn px-space-md py-2.5 min-h-[44px] rounded-full bg-surface-card text-on-surface font-label-sm text-label-sm shadow-sm font-bold transition-all" id="tab-all" onclick="filterByTab('all')">
                                         Semua ({{ $submissions->count() }})
                                     </button>
-                                    <button type="button" class="tab-btn px-space-md py-2 min-h-[40px] rounded-full text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm transition-all" id="tab-Menunggu" onclick="filterByTab('Menunggu')">
+                                    <button type="button" role="tab" aria-selected="false" class="tab-btn px-space-md py-2.5 min-h-[44px] rounded-full text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm transition-all" id="tab-Menunggu" onclick="filterByTab('Menunggu')">
                                         Menunggu ({{ $pendingCount }})
                                     </button>
-                                    <button type="button" class="tab-btn px-space-md py-2 min-h-[40px] rounded-full text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm transition-all" id="tab-Disetujui" onclick="filterByTab('Disetujui')">
+                                    <button type="button" role="tab" aria-selected="false" class="tab-btn px-space-md py-2.5 min-h-[44px] rounded-full text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm transition-all" id="tab-Disetujui" onclick="filterByTab('Disetujui')">
                                         Disetujui ({{ $approvedCount }})
                                     </button>
-                                    <button type="button" class="tab-btn px-space-md py-2 min-h-[40px] rounded-full text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm transition-all" id="tab-Ditolak" onclick="filterByTab('Ditolak')">
+                                    <button type="button" role="tab" aria-selected="false" class="tab-btn px-space-md py-2.5 min-h-[44px] rounded-full text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm transition-all" id="tab-Ditolak" onclick="filterByTab('Ditolak')">
                                         Ditolak ({{ $rejectedCount }})
                                     </button>
                                 </div>
@@ -427,20 +307,20 @@
 
                                         <div class="flex flex-wrap items-center justify-between gap-space-sm pt-1">
                                             <div class="flex items-center gap-space-xs min-w-0">
-                                                <button type="button" class="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-full bg-surface-container-lowest hover:bg-pastel-lavender-start text-on-surface font-body-sm text-body-sm group transition-colors shadow-sm" onclick="loadReviewInspector({{ $sub->id }})">
+                                                <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-full bg-surface-container-lowest hover:bg-pastel-lavender-start text-on-surface font-body-sm text-body-sm group transition-colors shadow-sm" onclick="loadReviewInspector({{ $sub->id }})">
                                                     <span class="material-symbols-outlined text-[16px] text-error" aria-hidden="true">picture_as_pdf</span>
                                                     <span class="font-medium truncate max-w-[200px]">{{ $sub->proof_file }}</span>
                                                     <span class="material-symbols-outlined text-[16px] text-badge-violet group-hover:translate-x-0.5 transition-transform" aria-hidden="true">visibility</span>
                                                 </button>
                                             </div>
                                             <div class="flex items-center gap-2 shrink-0">
-                                                <button type="button" class="inline-flex items-center gap-1 px-4 py-2 min-h-[40px] rounded-full bg-badge-emerald text-on-primary font-label-sm text-label-sm font-bold shadow-sm hover:opacity-90 transition-all whitespace-nowrap" onclick="updateSubmissionStatus({{ $sub->id }}, 'Disetujui')" title="Setujui Pengajuan">
+                                                <button type="button" class="inline-flex items-center gap-1 px-4 py-2.5 min-h-[44px] rounded-full bg-badge-emerald text-on-primary font-label-sm text-label-sm font-bold shadow-sm hover:opacity-90 transition-all whitespace-nowrap" onclick="updateSubmissionStatus({{ $sub->id }}, 'Disetujui')" title="Setujui Pengajuan">
                                                     <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check_circle</span> Setujui
                                                 </button>
-                                                <button type="button" class="inline-flex items-center gap-1 px-4 py-2 min-h-[40px] rounded-full bg-error-container text-on-error-container hover:bg-error hover:text-on-error font-label-sm text-label-sm font-semibold transition-all whitespace-nowrap" onclick="updateSubmissionStatus({{ $sub->id }}, 'Ditolak')" title="Tolak Pengajuan">
+                                                <button type="button" class="inline-flex items-center gap-1 px-4 py-2.5 min-h-[44px] rounded-full bg-error-container text-on-error-container hover:bg-error hover:text-on-error font-label-sm text-label-sm font-semibold transition-all whitespace-nowrap" onclick="updateSubmissionStatus({{ $sub->id }}, 'Ditolak')" title="Tolak Pengajuan">
                                                     <span class="material-symbols-outlined text-[16px]" aria-hidden="true">cancel</span> Tolak
                                                 </button>
-                                                <button type="button" aria-label="Inspeksi Detail di Panel Kanan" class="w-10 h-10 rounded-full hover:bg-surface-container text-on-surface-variant flex items-center justify-center transition-colors" onclick="loadReviewInspector({{ $sub->id }})" title="Inspeksi Detail">
+                                                <button type="button" aria-label="Inspeksi Detail di Panel Kanan" class="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full hover:bg-surface-container text-on-surface-variant flex items-center justify-center transition-colors" onclick="loadReviewInspector({{ $sub->id }})" title="Inspeksi Detail">
                                                     <span class="material-symbols-outlined text-[20px]" aria-hidden="true">open_in_new</span>
                                                 </button>
                                             </div>
@@ -619,11 +499,13 @@
             document.querySelectorAll('.tab-btn').forEach(btn => {
                 btn.classList.remove('bg-surface-card', 'text-on-surface', 'shadow-sm', 'font-bold');
                 btn.classList.add('text-on-surface-variant');
+                btn.setAttribute('aria-selected', 'false');
             });
             const active = document.getElementById('tab-' + statusFilter);
             if (active) {
                 active.classList.add('bg-surface-card', 'text-on-surface', 'shadow-sm', 'font-bold');
                 active.classList.remove('text-on-surface-variant');
+                active.setAttribute('aria-selected', 'true');
             }
 
             document.querySelectorAll('.queue-card').forEach(card => {

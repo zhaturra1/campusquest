@@ -18,7 +18,6 @@ class DashboardController extends Controller
         $student = User::with('badges')->where('role', 'mahasiswa')->orderByDesc('xp')->first();
         $allBadges = Badge::all();
         $activeMissions = Mission::where('is_active', true)->take(3)->get();
-        $recentSubmissions = Submission::with(['user', 'mission'])->latest()->take(4)->get();
         $totalApproved = Submission::where('status', 'Disetujui')->count();
         $studentRank = User::where('role', 'mahasiswa')
             ->where('xp', '>', $student ? $student->xp : 0)
@@ -28,7 +27,6 @@ class DashboardController extends Controller
             'student',
             'allBadges',
             'activeMissions',
-            'recentSubmissions',
             'totalApproved',
             'studentRank'
         ));

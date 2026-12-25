@@ -1,46 +1,33 @@
 @extends('layouts.app')
 
-@section('title', 'Form Pengajuan Misi & Unggah Bukti | CampusQuest')
+@section('title', 'Pengajuan Misi | CampusQuest')
 
 @section('content')
 @php
-    $firstMission = $missions->first();
+    $activeMission = $selectedMission ?? $missions->first();
+    $joinedIds = $registeredIds ?? [];
+    $joinedMissions = $missions->filter(fn ($m) => in_array($m->id, $joinedIds, true));
+    $otherMissions = $missions->reject(fn ($m) => in_array($m->id, $joinedIds, true));
+    $activeIsJoined = $activeMission && in_array($activeMission->id, $joinedIds, true);
 @endphp
 
-<div class="flex flex-col w-full pb-16">
-    <div class="mb-8">
-        <nav aria-label="Breadcrumb" class="flex items-center gap-2 mb-3">
-            <a class="font-body-sm text-body-sm text-text-muted hover:text-primary transition-colors flex items-center gap-1" href="{{ route('missions.index') }}">
-                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">explore</span>
-                <span>Katalog Quest</span>
-            </a>
-            <span class="material-symbols-outlined text-[14px] text-outline-variant" aria-hidden="true">chevron_right</span>
-            <span class="font-label-md text-label-md text-primary font-semibold">Pengajuan Bukti Kegiatan</span>
-        </nav>
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div>
-                <h1 class="font-headline-lg text-headline-lg text-text-primary tracking-tight">Ajukan Bukti Capaian Misi</h1>
-                <p class="font-body-lg text-body-lg text-on-surface-variant mt-1 max-w-3xl">
-                    Unggah dokumen pendukung resmi (sertifikat, SK kepanitiaan, atau publikasi ilmiah) untuk divalidasi oleh verifikator kemahasiswaan dan klaim XP Anda.
-                </p>
-            </div>
-            <div class="flex items-center gap-2 self-start md:self-auto px-3.5 py-1.5 rounded-full bg-pastel-lavender-start text-primary">
-                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified_user</span>
-                <span class="font-label-md text-label-md">PIC Epic 1: Nayla Assyifa</span>
-            </div>
-        </div>
+<div class="flex flex-col w-full pb-12">
+    <div class="mb-6">
+        <h1 class="font-headline-lg text-headline-lg text-text-primary tracking-tight">Pengajuan Misi</h1>
+        <p class="font-body-md text-body-md text-text-muted mt-1">
+            Unggah bukti kegiatan untuk divalidasi verifikator dan klaim XP.
+        </p>
 
         @if(session('success'))
-            <div role="alert" class="mt-5 p-4 rounded-2xl bg-badge-emerald/15 border border-badge-emerald/30 text-badge-emerald font-label-md text-label-md flex items-center gap-3">
-                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check_circle</span>
+            <div role="alert" class="mt-4 px-4 py-3 rounded-2xl bg-[#CBF36A] text-[#143D2D] font-label-md text-label-md font-semibold flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
                 <span>{{ session('success') }}</span>
             </div>
         @endif
 
         @if($errors->any())
-            <div role="alert" class="mt-5 p-4 rounded-2xl bg-error-container text-on-error-container font-body-sm text-body-sm">
-                <p class="font-bold mb-1">Terdapat kesalahan pada isian formulir:</p>
-                <ul class="list-disc pl-5">
+            <div role="alert" class="mt-4 px-4 py-3 rounded-2xl bg-error-container text-on-error-container font-body-sm text-body-sm">
+                <ul class="list-disc pl-5 space-y-0.5">
                     @foreach($errors->all() as $error)
                         <li>{{ $error }}</li>
                     @endforeach
@@ -49,218 +36,195 @@
         @endif
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <form action="{{ route('submissions.store') }}" method="POST" id="submissionMainForm" class="lg:col-span-8 flex flex-col gap-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <form action="{{ route('submissions.store') }}" method="POST" id="submissionMainForm" class="lg:col-span-7 bg-surface-card p-6 sm:p-7 rounded-[24px] border border-border-subtle flex flex-col gap-5">
             @csrf
-            <section class="bg-surface-card p-6 sm:p-7 rounded-[24px] shadow-[0_4px_20px_-2px_rgba(108,92,231,0.04)] flex flex-col gap-6">
-                <div class="flex items-center justify-between pb-3">
-                    <div class="flex items-center gap-3">
-                        <span class="w-7 h-7 rounded-full bg-primary-container text-on-primary-container font-label-sm text-label-sm flex items-center justify-center font-bold">1</span>
-                        <div>
-                            <h2 class="font-headline-sm text-headline-sm text-text-primary">Pemilihan Mahasiswa &amp; Misi</h2>
-                            <p class="font-body-sm text-body-sm text-text-muted">Pilih identitas anggota Kelompok 5 dan misi terdaftar</p>
-                        </div>
-                    </div>
-                    <span class="font-label-sm text-label-sm px-3 py-1 rounded-full bg-pastel-lavender-start text-primary uppercase font-bold tracking-wider">Tahap 1 / 3</span>
-                </div>
 
-                <div class="flex flex-col gap-5">
-                    <div class="flex flex-col gap-2">
-                        <label class="font-label-md text-label-md text-text-primary font-semibold" for="select-student">Mahasiswa Pengaju (Kelompok 5) <span class="text-error">*</span></label>
-                        <div class="relative">
-                            <select name="user_id" id="select-student" class="w-full appearance-none px-4 py-3.5 pr-10 rounded-xl bg-surface-container-low font-body-md text-body-md text-text-primary focus:bg-surface-card focus:ring-2 focus:ring-primary transition-all cursor-pointer" required>
-                                @foreach($students as $stu)
-                                    <option value="{{ $stu->id }}" {{ $stu->nim === '103032400078' ? 'selected' : '' }}>
-                                        {{ $stu->name }} (NIM: {{ $stu->nim }} - {{ $stu->faculty }})
+            @if($activeMission)
+                <div class="rounded-2xl bg-[#000B7F] text-white p-4 flex items-center gap-4">
+                    <img
+                        id="activeMissionThumb"
+                        src="{{ asset($activeMission->resolvedImagePath()) }}"
+                        alt="{{ $activeMission->title }}"
+                        width="96"
+                        height="54"
+                        class="w-24 h-14 rounded-xl object-cover shrink-0 bg-[#EDF0FD]"/>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                            <span id="activeMissionCategory" class="px-2.5 py-0.5 rounded-full bg-[#FFF0D9] text-[#5C3400] font-label-sm text-[11px] font-semibold">
+                                {{ $activeMission->category }}
+                            </span>
+                            <span id="activeMissionJoinedBadge" class="{{ $activeIsJoined ? '' : 'hidden' }} px-2.5 py-0.5 rounded-full bg-[#0096FF] text-[#091128] font-label-sm text-[11px] font-semibold">
+                                Sudah Diikuti
+                            </span>
+                        </div>
+                        <p id="activeMissionTitle" class="font-headline-sm text-[15px] leading-snug text-white font-semibold truncate">
+                            {{ $activeMission->title }}
+                        </p>
+                        <p id="activeMissionPartner" class="font-body-sm text-[12px] text-[#C2CDFF] truncate">
+                            {{ $activeMission->resolvedPartnerName() }}
+                        </p>
+                    </div>
+                    <span id="activeMissionXp" class="px-3 py-1 rounded-full bg-[#CBF36A] text-[#143D2D] font-label-sm text-label-sm font-bold shrink-0">
+                        +{{ $activeMission->xp_reward }} XP
+                    </span>
+                </div>
+            @endif
+
+            <div class="flex flex-col gap-4">
+                <div class="flex flex-col gap-1.5">
+                    <label class="font-label-md text-label-md text-text-primary font-semibold" for="select-quest">Kegiatan / Misi <span class="text-error">*</span></label>
+                    <select name="mission_id" id="select-quest" onchange="updateSelectedQuestMeta(this)" class="w-full px-4 py-3 rounded-xl bg-surface-container-low border border-transparent focus:border-[#0047BB] font-body-md text-body-md text-text-primary focus:bg-surface-card focus:ring-2 focus:ring-primary/25 transition-all cursor-pointer" required>
+                        @if($joinedMissions->isNotEmpty())
+                            <optgroup label="Sudah Diikuti">
+                                @foreach($joinedMissions as $mission)
+                                    <option
+                                        value="{{ $mission->id }}"
+                                        {{ $activeMission && $activeMission->id === $mission->id ? 'selected' : '' }}
+                                        data-xp="{{ $mission->xp_reward }}"
+                                        data-category="{{ $mission->category }}"
+                                        data-title="{{ $mission->title }}"
+                                        data-partner="{{ $mission->resolvedPartnerName() }}"
+                                        data-image="{{ asset($mission->resolvedImagePath()) }}"
+                                        data-joined="1">
+                                        {{ $mission->title }} (+{{ $mission->xp_reward }} XP)
                                     </option>
                                 @endforeach
-                            </select>
-                            <span class="material-symbols-outlined absolute right-3.5 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none text-[20px]" aria-hidden="true">expand_more</span>
-                        </div>
-                    </div>
-
-                    <div class="flex flex-col gap-2">
-                        <div class="flex justify-between items-center">
-                            <label class="font-label-md text-label-md text-text-primary font-semibold" for="select-quest">Misi / Quest Terdaftar <span class="text-error">*</span></label>
-                            <span id="selectedCategoryBadge" class="font-label-sm text-label-sm px-2.5 py-0.5 rounded-full bg-[#EBF5FB] text-badge-sky font-semibold">{{ $firstMission->category ?? 'Akademik' }}</span>
-                        </div>
-                        <div class="relative">
-                            <select name="mission_id" id="select-quest" onchange="updateSelectedQuestMeta(this)" class="w-full appearance-none px-4 py-3.5 pr-10 rounded-xl bg-surface-container-low font-body-md text-body-md text-text-primary focus:bg-surface-card focus:ring-2 focus:ring-primary transition-all cursor-pointer" required>
-                                @foreach($missions as $mission)
-                                    <option value="{{ $mission->id }}" data-xp="{{ $mission->xp_reward }}" data-category="{{ $mission->category }}" data-title="{{ $mission->title }}">
-                                        {{ $mission->title }} • [+{{ $mission->xp_reward }} XP]
+                            </optgroup>
+                            <optgroup label="Kegiatan Lainnya">
+                                @foreach($otherMissions as $mission)
+                                    <option
+                                        value="{{ $mission->id }}"
+                                        {{ $activeMission && $activeMission->id === $mission->id ? 'selected' : '' }}
+                                        data-xp="{{ $mission->xp_reward }}"
+                                        data-category="{{ $mission->category }}"
+                                        data-title="{{ $mission->title }}"
+                                        data-partner="{{ $mission->resolvedPartnerName() }}"
+                                        data-image="{{ asset($mission->resolvedImagePath()) }}"
+                                        data-joined="0">
+                                        {{ $mission->title }} (+{{ $mission->xp_reward }} XP)
                                     </option>
                                 @endforeach
-                            </select>
-                            <span class="material-symbols-outlined absolute right-3.5 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none text-[20px]" aria-hidden="true">expand_more</span>
-                        </div>
-                    </div>
-
-                    <div class="flex flex-col gap-2 pt-1">
-                        <span class="font-label-md text-label-md text-text-primary font-semibold">Peran Partisipasi Mahasiswa</span>
-                        <div class="flex flex-wrap gap-2 pt-1" id="role-container" role="group" aria-label="Pilih Peran Mahasiswa">
-                            <button class="role-btn px-3.5 py-2 min-h-[40px] rounded-full font-label-md text-label-md transition-all bg-primary-container text-on-primary-container shadow-sm" data-role="Ketua Tim" type="button">
-                                Ketua Tim
-                            </button>
-                            <button class="role-btn px-3.5 py-2 min-h-[40px] rounded-full font-label-md text-label-md transition-all bg-surface-container-low text-on-surface-variant hover:bg-pastel-lavender-start hover:text-primary" data-role="Anggota Inti" type="button">
-                                Anggota Inti
-                            </button>
-                            <button class="role-btn px-3.5 py-2 min-h-[40px] rounded-full font-label-md text-label-md transition-all bg-surface-container-low text-on-surface-variant hover:bg-pastel-lavender-start hover:text-primary" data-role="Peserta / Individu" type="button">
-                                Peserta / Individu
-                            </button>
-                            <button class="role-btn px-3.5 py-2 min-h-[40px] rounded-full font-label-md text-label-md transition-all bg-surface-container-low text-on-surface-variant hover:bg-pastel-lavender-start hover:text-primary" data-role="Panitia Pelaksana" type="button">
-                                Panitia Pelaksana
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <section class="bg-surface-card p-6 sm:p-7 rounded-[24px] shadow-[0_4px_20px_-2px_rgba(108,92,231,0.04)] flex flex-col gap-6">
-                <div class="flex items-center justify-between pb-3">
-                    <div class="flex items-center gap-3">
-                        <span class="w-7 h-7 rounded-full bg-primary-container text-on-primary-container font-label-sm text-label-sm flex items-center justify-center font-bold">2</span>
-                        <div>
-                            <h2 class="font-headline-sm text-headline-sm text-text-primary">Unggah Berkas &amp; Bukti Pendukung</h2>
-                            <p class="font-body-sm text-body-sm text-text-muted">Pilih file bukti sertifikat atau SK kepanitiaan dari perangkat Anda</p>
-                        </div>
-                    </div>
-                    <span class="font-label-sm text-label-sm px-3 py-1 rounded-full bg-pastel-lavender-start text-primary uppercase font-bold tracking-wider">Tahap 2 / 3</span>
+                            </optgroup>
+                        @else
+                            @foreach($missions as $mission)
+                                <option
+                                    value="{{ $mission->id }}"
+                                    {{ $activeMission && $activeMission->id === $mission->id ? 'selected' : '' }}
+                                    data-xp="{{ $mission->xp_reward }}"
+                                    data-category="{{ $mission->category }}"
+                                    data-title="{{ $mission->title }}"
+                                    data-partner="{{ $mission->resolvedPartnerName() }}"
+                                    data-image="{{ asset($mission->resolvedImagePath()) }}"
+                                    data-joined="0">
+                                    {{ $mission->title }} (+{{ $mission->xp_reward }} XP)
+                                </option>
+                            @endforeach
+                        @endif
+                    </select>
                 </div>
 
-                <label for="fileUploadInput" class="group relative rounded-[20px] bg-gradient-to-b from-pastel-lavender-start/60 to-surface-container-low/50 p-8 flex flex-col items-center justify-center text-center transition-all hover:bg-pastel-lavender-start cursor-pointer border-2 border-dashed border-border-subtle">
-                    <div class="w-16 h-16 rounded-full bg-surface-card text-primary flex items-center justify-center shadow-md mb-4 group-hover:scale-105 transition-transform">
-                        <span class="material-symbols-outlined text-[32px]" aria-hidden="true">cloud_upload</span>
+                <div class="flex flex-col gap-1.5">
+                    <label class="font-label-md text-label-md text-text-primary font-semibold" for="select-student">Mahasiswa <span class="text-error">*</span></label>
+                    <select name="user_id" id="select-student" class="w-full px-4 py-3 rounded-xl bg-surface-container-low border border-transparent focus:border-[#0047BB] font-body-md text-body-md text-text-primary focus:bg-surface-card focus:ring-2 focus:ring-primary/25 transition-all cursor-pointer" required>
+                        @foreach($students as $stu)
+                            <option value="{{ $stu->id }}" {{ $stu->nim === '103032400078' ? 'selected' : '' }}>
+                                {{ $stu->name }} ({{ $stu->nim }})
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-2">
+                <span class="font-label-md text-label-md text-text-primary font-semibold">Peran Partisipasi</span>
+                <input type="hidden" name="participation_role" id="participationRoleInput" value="Peserta / Individu"/>
+                <div class="flex flex-wrap gap-2" id="role-container" role="group" aria-label="Pilih Peran Mahasiswa">
+                    @foreach(['Peserta / Individu', 'Ketua Tim', 'Anggota Inti', 'Panitia Pelaksana'] as $index => $role)
+                        <button
+                            aria-pressed="{{ $index === 0 ? 'true' : 'false' }}"
+                            class="role-btn px-3.5 py-2 min-h-[44px] rounded-full font-label-md text-label-md transition-all {{ $index === 0 ? 'bg-[#0096FF] text-[#091128] font-semibold' : 'bg-[#EDF0FD] text-[#000B7F] hover:bg-[#C2CDFF]' }}"
+                            data-role="{{ $role }}"
+                            type="button">
+                            {{ $role }}
+                        </button>
+                    @endforeach
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-2.5">
+                <label class="font-label-md text-label-md text-text-primary font-semibold" for="proofFileNameInput">Bukti Kegiatan <span class="text-error">*</span></label>
+                <label for="fileUploadInput" class="group rounded-2xl bg-[#EDF0FD]/75 hover:bg-[#EDF0FD] px-5 py-4 flex items-center gap-4 cursor-pointer border border-dashed border-[#C2CDFF] transition-colors">
+                    <div class="w-11 h-11 rounded-xl bg-[#0047BB] text-white flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">cloud_upload</span>
                     </div>
-                    <h3 class="font-headline-sm text-headline-sm text-text-primary">Pilih berkas bukti sertifikat atau surat tugas</h3>
-                    <p class="font-body-md text-body-md text-text-muted mt-1">Klik area ini untuk memilih file PDF, JPG, atau PNG (Maks. 5 MB)</p>
+                    <div class="min-w-0">
+                        <p class="font-label-md text-label-md text-[#000B7F] font-semibold truncate" id="fileDropLabel">Pilih file sertifikat, SK, atau dokumentasi</p>
+                        <p class="font-body-sm text-body-sm text-text-muted">PDF, JPG, atau PNG (maks. 5 MB)</p>
+                    </div>
                     <input id="fileUploadInput" accept=".pdf,.png,.jpg,.jpeg" class="sr-only" type="file" onchange="handleFileSelected(this)"/>
                 </label>
+                <input
+                    id="proofFileNameInput"
+                    name="proof_file_name"
+                    required
+                    placeholder="Nama file bukti (contoh: Sertifikat_Hackathon_2026.pdf)"
+                    class="w-full px-4 py-3 rounded-xl bg-surface-container-low border border-transparent focus:border-[#0047BB] font-body-md text-body-md text-text-primary placeholder:text-text-muted focus:bg-surface-card focus:ring-2 focus:ring-primary/25 transition-all"
+                    type="text"/>
+            </div>
 
-                <div class="flex flex-col gap-2">
-                    <label for="proofFileNameInput" class="font-label-md text-label-md text-text-primary font-semibold">Nama Berkas Terlampir <span class="text-error">*</span></label>
-                    <div class="relative flex items-center">
-                        <span class="material-symbols-outlined absolute left-3.5 text-error text-[20px]" aria-hidden="true">picture_as_pdf</span>
-                        <input id="proofFileNameInput" name="proof_file_name" value="Sertifikat_Kegiatan_Nayla_TelU.pdf" required class="w-full pl-11 pr-4 py-3 rounded-xl bg-surface-container-low font-body-md text-body-md text-text-primary focus:bg-surface-card focus:ring-2 focus:ring-primary transition-all" type="text"/>
-                    </div>
-                </div>
-            </section>
+            <div class="flex flex-col gap-1.5">
+                <label class="font-label-md text-label-md text-text-primary font-semibold" for="input-notes">
+                    Catatan untuk Verifikator <span class="font-normal text-text-muted">(Opsional)</span>
+                </label>
+                <textarea
+                    name="notes"
+                    id="input-notes"
+                    rows="2"
+                    placeholder="Link drive bukti, nomor surat tugas, atau keterangan singkat jika perlu..."
+                    class="w-full px-4 py-3 rounded-xl bg-surface-container-low border border-transparent focus:border-[#0047BB] font-body-md text-body-md text-text-primary placeholder:text-text-muted focus:bg-surface-card focus:ring-2 focus:ring-primary/25 transition-all resize-y"></textarea>
+            </div>
 
-            <section class="bg-surface-card p-6 sm:p-7 rounded-[24px] shadow-[0_4px_20px_-2px_rgba(108,92,231,0.04)] flex flex-col gap-6">
-                <div class="flex items-center justify-between pb-3">
-                    <div class="flex items-center gap-3">
-                        <span class="w-7 h-7 rounded-full bg-primary-container text-on-primary-container font-label-sm text-label-sm flex items-center justify-center font-bold">3</span>
-                        <div>
-                            <h2 class="font-headline-sm text-headline-sm text-text-primary">Catatan &amp; Refleksi Pembelajaran</h2>
-                            <p class="font-body-sm text-body-sm text-text-muted">Keterangan pembagian peran atau pengantar kepada verifikator</p>
-                        </div>
-                    </div>
-                    <span class="font-label-sm text-label-sm px-3 py-1 rounded-full bg-pastel-lavender-start text-primary uppercase font-bold tracking-wider">Tahap 3 / 3</span>
-                </div>
-                <div class="flex flex-col gap-2">
-                    <label class="font-label-md text-label-md text-text-primary font-semibold" for="input-notes">Catatan Verifikator &amp; Ringkasan Kontribusi</label>
-                    <textarea name="notes" class="w-full p-4 rounded-xl bg-surface-container-low font-body-md text-body-md text-text-primary focus:bg-surface-card focus:ring-2 focus:ring-primary transition-all resize-y placeholder:text-text-muted" id="input-notes" placeholder="Tuliskan peran spesifik Anda dalam kegiatan atau nomor surat tugas..." rows="4" required>Berpartisipasi aktif sebagai Ketua Tim pada kegiatan akademik Telkom University dan melampirkan sertifikat resmi.</textarea>
-                </div>
-                <div class="p-4 rounded-xl bg-pastel-lavender-start/40 flex items-start gap-3">
-                    <input checked required class="mt-1 w-4 h-4 rounded text-primary focus:ring-primary-container accent-primary-container cursor-pointer" id="honor-code" type="checkbox"/>
-                    <label class="font-body-sm text-body-sm text-text-primary cursor-pointer" for="honor-code">
-                        Saya menyatakan bahwa bukti kegiatan yang diunggah adalah asli, sah, dan sesuai dengan Kode Etik Akademik Mahasiswa Telkom University.
-                    </label>
-                </div>
-            </section>
-
-            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
-                <a href="{{ route('missions.index') }}" class="w-full sm:w-auto px-6 py-3 min-h-[44px] rounded-full bg-surface-card hover:bg-pastel-lavender-start text-text-primary font-label-lg text-label-lg transition-all shadow-sm inline-flex items-center justify-center">
+            <div class="flex flex-col-reverse sm:flex-row items-center justify-between gap-3 pt-2 border-t border-border-subtle">
+                <a href="{{ route('missions.index') }}" class="w-full sm:w-auto px-5 py-2.5 min-h-[44px] rounded-full bg-surface-card border border-border-subtle hover:bg-[#EDF0FD] text-[#000B7F] font-label-md text-label-md font-semibold transition-colors inline-flex items-center justify-center">
                     Kembali ke Katalog
                 </a>
-                <button class="w-full sm:w-auto px-8 py-3.5 min-h-[44px] rounded-full bg-gradient-to-r from-primary-container to-secondary text-on-primary font-label-lg text-label-lg shadow-[0_4px_14px_rgba(108,92,231,0.3)] hover:opacity-95 transition-all flex items-center justify-center gap-2.5" id="submit-btn" type="submit">
-                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">send</span>
-                    <span id="submitBtnText">Kirim Pengajuan Misi (+{{ $firstMission->xp_reward ?? 150 }} XP)</span>
+                <button class="w-full sm:w-auto px-7 py-3 min-h-[44px] rounded-full bg-[#CBF36A] hover:bg-[#BCE853] text-[#143D2D] font-label-md text-label-md font-bold transition-colors inline-flex items-center justify-center gap-2" id="submit-btn" type="submit">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">send</span>
+                    <span id="submitBtnText">Kirim Pengajuan (+{{ $activeMission->xp_reward ?? 150 }} XP)</span>
                 </button>
             </div>
         </form>
 
-        <div class="lg:col-span-4 flex flex-col gap-6">
-            <div class="bg-surface-card p-6 rounded-[24px] shadow-[0_4px_20px_-2px_rgba(108,92,231,0.04)] relative overflow-hidden">
-                <div class="flex items-center justify-between mb-4">
-                    <span class="font-label-md text-label-md text-text-muted uppercase tracking-wider">Estimasi Hadiah Misi</span>
-                    <span class="px-2.5 py-1 rounded-full bg-badge-emerald/10 text-badge-emerald font-label-sm text-label-sm font-semibold flex items-center gap-1">
-                        <span class="material-symbols-outlined text-[12px]" aria-hidden="true">verified</span> Terdaftar
-                    </span>
-                </div>
-                <div class="p-5 rounded-2xl bg-gradient-to-br from-pastel-lavender-start via-surface-card to-pastel-lavender-end flex items-center justify-between mb-4 shadow-xs">
-                    <div>
-                        <p class="font-headline-xl text-headline-xl text-primary font-bold tracking-tight leading-none" id="rewardXpDisplay">+{{ $firstMission->xp_reward ?? 150 }} <span class="font-headline-sm text-headline-sm">XP</span></p>
-                        <p class="font-body-sm text-body-sm text-text-muted mt-1" id="rewardTitleDisplay">{{ $firstMission->title ?? 'Misi Kampus' }}</p>
-                    </div>
-                    <div class="w-14 h-14 rounded-2xl bg-primary-container text-on-primary-container flex items-center justify-center shadow-md shrink-0">
-                        <span class="material-symbols-outlined text-[30px]" aria-hidden="true">military_tech</span>
-                    </div>
-                </div>
-                <p class="font-body-sm text-body-sm text-text-muted">
-                    Poin XP akan otomatis ditambahkan ke akun mahasiswa segera setelah disetujui pada <a href="{{ route('admin.submissions') }}" class="text-primary font-semibold hover:underline">Panel Verifikator</a>.
-                </p>
+        <aside class="lg:col-span-5 bg-surface-card p-6 rounded-[24px] border border-border-subtle flex flex-col gap-4">
+            <div class="flex items-center justify-between gap-2">
+                <h2 class="font-headline-sm text-headline-sm text-[#000B7F]">Riwayat Pengajuan</h2>
+                <span class="px-2.5 py-0.5 rounded-full bg-[#EDF0FD] text-[#000B7F] font-label-sm text-label-sm font-bold">{{ $submissions->count() }}</span>
             </div>
 
-            <div class="bg-surface-card p-6 rounded-[24px] shadow-[0_4px_20px_-2px_rgba(108,92,231,0.04)] flex flex-col gap-4">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-8 h-8 rounded-full bg-pastel-lavender-start text-primary flex items-center justify-center">
-                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">history</span>
+            <div class="divide-y divide-border-subtle">
+                @forelse($submissions->take(6) as $sub)
+                    <div class="py-3.5 first:pt-1 last:pb-1 flex items-start justify-between gap-3">
+                        <div class="min-w-0 flex-1">
+                            <p class="font-label-md text-label-md text-text-primary font-semibold truncate">{{ $sub->mission->title ?? 'Misi Kampus' }}</p>
+                            <p class="font-body-sm text-body-sm text-text-muted truncate mt-0.5">
+                                {{ $sub->user->name ?? 'Mahasiswa' }} &bull; {{ $sub->proof_file }}
+                            </p>
                         </div>
-                        <div>
-                            <h3 class="font-headline-sm text-headline-sm text-text-primary">Riwayat Pengajuan</h3>
-                            <p class="font-body-sm text-body-sm text-text-muted">Data langsung dari tabel submissions</p>
+                        <div class="flex flex-col items-end gap-1 shrink-0">
+                            <span class="px-2.5 py-0.5 rounded-full font-label-sm text-label-sm font-semibold {{ $sub->status === 'Disetujui' ? 'bg-[#CBF36A] text-[#143D2D]' : ($sub->status === 'Ditolak' ? 'bg-error-container text-on-error-container' : 'bg-[#FFF0D9] text-[#5C3400]') }}">
+                                {{ $sub->status }}
+                            </span>
+                            <span class="font-label-sm text-label-sm text-[#0047BB] font-semibold">+{{ $sub->mission->xp_reward ?? 0 }} XP</span>
                         </div>
                     </div>
-                    <span class="px-2.5 py-0.5 rounded-full bg-pastel-lavender-start text-primary font-label-sm text-label-sm">{{ $submissions->count() }} Data</span>
-                </div>
-
-                <div class="flex flex-col gap-3 mt-1">
-                    @forelse($submissions->take(5) as $sub)
-                        <div class="p-3.5 rounded-2xl bg-surface-container-low/80 flex flex-col gap-1.5">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="font-label-md text-label-md text-text-primary font-bold truncate">{{ $sub->user->name ?? 'Mahasiswa' }}</span>
-                                <span class="px-2.5 py-0.5 rounded-full font-label-sm text-label-sm font-semibold {{ $sub->status === 'Disetujui' ? 'bg-badge-emerald text-on-primary' : ($sub->status === 'Ditolak' ? 'bg-error-container text-on-error-container' : 'bg-pastel-lavender-start text-primary') }}">
-                                    {{ $sub->status }}
-                                </span>
-                            </div>
-                            <p class="font-body-sm text-body-sm text-text-primary truncate">{{ $sub->mission->title ?? 'Misi Kampus' }}</p>
-                            <div class="flex items-center justify-between text-text-muted font-body-sm text-body-sm text-[11px]">
-                                <span class="truncate">{{ $sub->proof_file }}</span>
-                                <span class="font-semibold text-primary shrink-0">+{{ $sub->mission->xp_reward ?? 0 }} XP</span>
-                            </div>
-                        </div>
-                    @empty
-                        <div class="p-6 text-center text-text-muted font-body-sm text-body-sm bg-surface-container-low rounded-2xl">
-                            Belum ada pengajuan misi yang tercatat.
-                        </div>
-                    @endforelse
-                </div>
+                @empty
+                    <p class="py-6 text-center text-text-muted font-body-sm text-body-sm">
+                        Belum ada riwayat pengajuan.
+                    </p>
+                @endforelse
             </div>
-
-            <div class="bg-surface-card p-6 rounded-[24px] shadow-[0_4px_20px_-2px_rgba(108,92,231,0.04)] flex flex-col gap-4">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-8 h-8 rounded-full bg-pastel-lavender-start text-primary flex items-center justify-center">
-                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">checklist</span>
-                    </div>
-                    <div>
-                        <h3 class="font-headline-sm text-headline-sm text-text-primary">Ketentuan Berkas</h3>
-                        <p class="font-body-sm text-body-sm text-text-muted">Pastikan dokumen memenuhi standar</p>
-                    </div>
-                </div>
-                <ul class="flex flex-col gap-2.5">
-                    <li class="flex items-start gap-2.5 font-body-sm text-body-sm text-text-primary">
-                        <span class="material-symbols-outlined text-badge-emerald text-[18px] mt-0.5 shrink-0" aria-hidden="true">check_circle</span>
-                        <span><strong>Nama &amp; NIM Sesuai:</strong> Identitas pada bukti kegiatan sesuai dengan profil mahasiswa Kelompok 5.</span>
-                    </li>
-                    <li class="flex items-start gap-2.5 font-body-sm text-body-sm text-text-primary">
-                        <span class="material-symbols-outlined text-badge-emerald text-[18px] mt-0.5 shrink-0" aria-hidden="true">check_circle</span>
-                        <span><strong>Dokumen Terbaca Jelas:</strong> Sertifikat atau surat tugas tidak buram dan mencantumkan nama kegiatan.</span>
-                    </li>
-                </ul>
-            </div>
-        </div>
+        </aside>
     </div>
 </div>
 
@@ -269,28 +233,53 @@
         const option = selectEl.options[selectEl.selectedIndex];
         const xp = option.getAttribute('data-xp') || '150';
         const cat = option.getAttribute('data-category') || 'Akademik';
-        const title = option.getAttribute('data-title') || 'Misi Kampus';
+        const title = option.getAttribute('data-title') || '';
+        const partner = option.getAttribute('data-partner') || '';
+        const image = option.getAttribute('data-image') || '';
+        const joined = option.getAttribute('data-joined') === '1';
 
-        document.getElementById('selectedCategoryBadge').textContent = cat;
-        document.getElementById('rewardXpDisplay').innerHTML = '+' + xp + ' <span class="font-headline-sm text-headline-sm">XP</span>';
-        document.getElementById('rewardTitleDisplay').textContent = title;
-        document.getElementById('submitBtnText').textContent = 'Kirim Pengajuan Misi (+' + xp + ' XP)';
+        const thumbEl = document.getElementById('activeMissionThumb');
+        if (thumbEl && image) {
+            thumbEl.src = image;
+            thumbEl.alt = title;
+        }
+        const catEl = document.getElementById('activeMissionCategory');
+        if (catEl) catEl.textContent = cat;
+        const titleEl = document.getElementById('activeMissionTitle');
+        if (titleEl) titleEl.textContent = title;
+        const partnerEl = document.getElementById('activeMissionPartner');
+        if (partnerEl) partnerEl.textContent = partner;
+        const xpEl = document.getElementById('activeMissionXp');
+        if (xpEl) xpEl.textContent = '+' + xp + ' XP';
+        const joinedEl = document.getElementById('activeMissionJoinedBadge');
+        if (joinedEl) joinedEl.classList.toggle('hidden', !joined);
+
+        const btnText = document.getElementById('submitBtnText');
+        if (btnText) btnText.textContent = 'Kirim Pengajuan (+' + xp + ' XP)';
     }
 
     function handleFileSelected(inputEl) {
         if (inputEl.files && inputEl.files[0]) {
-            document.getElementById('proofFileNameInput').value = inputEl.files[0].name;
+            const fileName = inputEl.files[0].name;
+            document.getElementById('proofFileNameInput').value = fileName;
+            document.getElementById('fileDropLabel').textContent = fileName;
         }
     }
 
     document.addEventListener('DOMContentLoaded', function() {
         const roleButtons = document.querySelectorAll('.role-btn');
+        const roleInput = document.getElementById('participationRoleInput');
         roleButtons.forEach(btn => {
             btn.addEventListener('click', function() {
                 roleButtons.forEach(b => {
-                    b.className = 'role-btn px-3.5 py-2 min-h-[40px] rounded-full font-label-md text-label-md transition-all bg-surface-container-low text-on-surface-variant hover:bg-pastel-lavender-start hover:text-primary';
+                    b.className = 'role-btn px-3.5 py-2 min-h-[44px] rounded-full font-label-md text-label-md transition-all bg-[#EDF0FD] text-[#000B7F] hover:bg-[#C2CDFF]';
+                    b.setAttribute('aria-pressed', 'false');
                 });
-                this.className = 'role-btn px-3.5 py-2 min-h-[40px] rounded-full font-label-md text-label-md transition-all bg-primary-container text-on-primary-container shadow-sm';
+                this.className = 'role-btn px-3.5 py-2 min-h-[44px] rounded-full font-label-md text-label-md transition-all bg-[#0096FF] text-[#091128] font-semibold';
+                this.setAttribute('aria-pressed', 'true');
+                if (roleInput) {
+                    roleInput.value = this.getAttribute('data-role') || 'Peserta / Individu';
+                }
             });
         });
 
@@ -299,7 +288,7 @@
         if (form && submitBtn) {
             form.addEventListener('submit', function() {
                 submitBtn.disabled = true;
-                document.getElementById('submitBtnText').textContent = 'Mengirim Pengajuan...';
+                document.getElementById('submitBtnText').textContent = 'Mengirim...';
             });
         }
     });
