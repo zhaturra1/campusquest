@@ -62,4 +62,9 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', EnsureAdmin::class])->group(function () {
     Route::get('/admin/submissions', [AdminValidationController::class, 'index'])->name('admin.submissions');
     Route::post('/admin/submissions/{submission}/status', [AdminValidationController::class, 'updateStatus'])->name('admin.submissions.status');
+
+    // Epic 2 (Nathasya): kelola badge
+    Route::get('/admin/badges', [\App\Http\Controllers\BadgeController::class, 'index'])->name('admin.badges.index');
+    Route::post('/admin/badges', [\App\Http\Controllers\BadgeController::class, 'store'])->name('admin.badges.store');
+    Route::put('/admin/badges/{badge}', [\App\Http\Controllers\BadgeController::class, 'update'])->name('admin.badges.update');
 });
