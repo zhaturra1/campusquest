@@ -48,7 +48,8 @@ class AdminValidationController extends Controller
         ]);
 
         if ($validated['status'] === 'Disetujui' && $previousStatus !== 'Disetujui') {
-            $submission->user->increment('xp', $submission->mission->xp_reward);
+            app(\App\Services\GamificationService::class)
+                ->award($submission->user, $submission->mission, 'submission', $submission->id);
         }
 
         if ($request->wantsJson()) {
