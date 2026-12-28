@@ -8,9 +8,6 @@
     $firstName = explode(' ', $studentName)[0];
     $currentXp = $student->xp ?? 1950;
     $currentLevel = $student->level ?? 8;
-    $nextLevelXp = 2500;
-    $progressPercent = min(100, (int) round(($currentXp / $nextLevelXp) * 100));
-    $remainingXp = max(0, $nextLevelXp - $currentXp);
     $earnedBadges = $student ? $student->badges : collect();
 @endphp
 
@@ -26,7 +23,11 @@
                     Halo, {{ $firstName }}!
                 </h1>
                 <p class="font-body-md text-body-md text-[#C2CDFF]">
-                    Kurang <strong class="text-[#CBF36A]">{{ number_format($remainingXp) }} XP</strong> lagi untuk naik ke Level {{ $currentLevel + 1 }}.
+                    @if($nextLevelXp)
+                        Kurang <strong class="text-[#CBF36A]">{{ number_format($remainingXp) }} XP</strong> lagi untuk naik ke Level {{ $currentLevel + 1 }}.
+                    @else
+                        Kamu sudah di level tertinggi.
+                    @endif
                 </p>
             </div>
             <div class="flex flex-wrap items-center gap-2.5 shrink-0">
@@ -45,7 +46,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2 text-label-md font-label-md">
                 <div class="flex items-center gap-2">
                     <span class="px-2.5 py-0.5 rounded-full bg-[#CBF36A] text-[#143D2D] font-bold text-label-sm whitespace-nowrap shrink-0">Lv. {{ $currentLevel }}</span>
-                    <span class="text-white font-semibold">{{ number_format($currentXp) }} / {{ number_format($nextLevelXp) }} XP</span>
+                    <span class="text-white font-semibold">{{ number_format($currentXp) }}{{ $nextLevelXp ? ' / '.number_format($nextLevelXp) : '' }} XP</span>
                 </div>
                 <span class="font-label-sm text-label-sm font-bold text-[#CBF36A]">
                     {{ $progressPercent }}%
@@ -170,6 +171,20 @@
         </div>
     </div>
 
+    <section class="bg-surface-card rounded-[24px] p-5 sm:p-6 border border-border-subtle space-y-3">
+        <h2 class="font-headline-sm text-headline-sm text-[#000B7F]">Riwayat XP</h2>
+        @forelse($xpHistories as $history)
+            <div class="flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <p class="font-label-md text-label-md text-text-primary truncate">{{ $history->description }}</p>
+                    <p class="font-body-sm text-[12.5px] text-text-muted">{{ $history->created_at->timezone('Asia/Jakarta')->format('d M Y H:i') }} WIB</p>
+                </div>
+                <span class="font-label-md text-label-md font-bold text-[#143D2D] bg-[#CBF36A] rounded-full px-3 py-1 shrink-0">+{{ $history->amount }} XP</span>
+            </div>
+        @empty
+            <p class="font-body-sm text-body-sm text-text-muted">Belum ada XP baru. Ajukan bukti kegiatan untuk mulai mengumpulkan.</p>
+        @endforelse
+    </section>
     <x-gamification.rank-journey :currentXp="$currentXp" :currentLevel="$currentLevel" />
 </div>
 @endsection

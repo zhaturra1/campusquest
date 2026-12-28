@@ -6,6 +6,7 @@ use App\Models\Badge;
 use App\Models\Mission;
 use App\Models\Submission;
 use App\Models\User;
+use App\Models\XpHistory;
 
 /**
  * EPIC 2: Sistem Gamifikasi - XP, Level & Badge
@@ -27,12 +28,27 @@ class DashboardController extends Controller
             ->where('xp', '>', $student ? $student->xp : 0)
             ->count() + 1;
 
+        $levels = config('gamification.levels');
+        $level = $student?->level ?? 1;
+        $xp = $student?->xp ?? 0;
+        $currentMin = $levels[$level] ?? 0;
+        $nextLevelXp = $levels[$level + 1] ?? null; // null = level maksimal
+        $progressPercent = $nextLevelXp
+            ? max(0, min(100, (int) floor(($xp - $currentMin) / ($nextLevelXp - $currentMin) * 100)))
+            : 100;
+        $remainingXp = $nextLevelXp ? max(0, $nextLevelXp - $xp) : 0;
+        $xpHistories = XpHistory::where('user_id', $student?->id)->latest()->take(5)->get();
+
         return view('dashboard', compact(
             'student',
             'allBadges',
             'activeMissions',
             'totalApproved',
-            'studentRank'
+            'studentRank',
+            'nextLevelXp',
+            'progressPercent',
+            'remainingXp',
+            'xpHistories'
         ));
     }
 }

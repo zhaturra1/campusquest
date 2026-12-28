@@ -152,15 +152,18 @@ class CampusQuestUiHighFixesTest extends TestCase
 
         $student->refresh();
         $this->assertSame($xpBefore + $mission->xp_reward, $student->xp);
-        $this->assertSame(8, $student->level); // 1850 + 500 = 2350 XP -> Level 8 (>= 1950, < 2500)
+        $this->assertSame(9, $student->level); // 1850 + 500 = 2350 XP -> Level 9 per config/gamification.php (>= 2200)
         $this->assertGreaterThanOrEqual(4, $student->badges()->count());
 
-        $this->assertDatabaseHas('xp_logs', [
+        $this->assertDatabaseHas('xp_histories', [
             'user_id' => $student->id,
             'source_type' => 'submission',
             'source_id' => $createdSub->id,
             'amount' => $mission->xp_reward,
         ]);
+
+        // Admin can access Kelola Badge page (Epic 2)
+        $this->get('/admin/badges')->assertOk()->assertSee('Kelola Master Badge');
 
         $this->assertDatabaseHas('notifications', [
             'user_id' => $student->id,

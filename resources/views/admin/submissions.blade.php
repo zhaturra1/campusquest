@@ -60,6 +60,10 @@
                     <span class="material-symbols-outlined text-[20px]" aria-hidden="true">cancel</span>
                     <span>Riwayat Ditolak</span>
                 </button>
+                <a href="{{ route('admin.badges.index') }}" class="flex items-center gap-space-sm px-space-md py-space-sm min-h-[44px] rounded-full text-[#C2CDFF] hover:bg-white/10 hover:text-white transition-all font-label-lg">
+                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">military_tech</span>
+                    <span>Kelola Badge</span>
+                </a>
 
                 <div class="my-2 border-t border-white/15"></div>
 

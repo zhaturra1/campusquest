@@ -14,7 +14,7 @@
             'name' => 'Novice Explorer',
             'levelRange' => 'Lv. 1 - 5',
             'levelColor' => 'text-[#0047bb]',
-            'xpRange' => '0 - 2,500 XP',
+            'xpRange' => '0 - 1,299 XP',
             'minLevel' => 1,
             'maxLevel' => 5,
             'perks' => [
@@ -31,7 +31,7 @@
             'name' => 'Campus Pathfinder',
             'levelRange' => 'Lv. 6 - 12',
             'levelColor' => 'text-[#000b7f]',
-            'xpRange' => '2,501 - 7,500 XP',
+            'xpRange' => '1,300 - 4,199 XP',
             'minLevel' => 6,
             'maxLevel' => 12,
             'perks' => [
@@ -48,7 +48,7 @@
             'name' => 'Elite Scholar',
             'levelRange' => 'Lv. 13 - 20',
             'levelColor' => 'text-[#0047bb]',
-            'xpRange' => '7,501 - 18,000 XP',
+            'xpRange' => '4,200 - 8,199 XP',
             'minLevel' => 13,
             'maxLevel' => 20,
             'perks' => [
@@ -65,7 +65,7 @@
             'name' => 'Master Achiever',
             'levelRange' => 'Lv. 21 - 30',
             'levelColor' => 'text-[#854d0e]',
-            'xpRange' => '18,001 - 35,000 XP',
+            'xpRange' => '8,200 - 13,199 XP',
             'minLevel' => 21,
             'maxLevel' => 30,
             'perks' => [
@@ -83,7 +83,7 @@
             'name' => 'Campus Legend',
             'levelRange' => 'Lv. 31+',
             'levelColor' => 'text-[#000b7f]',
-            'xpRange' => '> 35,000 XP',
+            'xpRange' => '13,200+ XP',
             'minLevel' => 31,
             'maxLevel' => 999,
             'perks' => [

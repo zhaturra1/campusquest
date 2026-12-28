@@ -17,16 +17,6 @@ return new class extends Migration
             $table->unique(['user_id', 'mission_id']);
         });
 
-        Schema::create('xp_logs', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-            $table->string('source_type', 40);
-            $table->unsignedBigInteger('source_id')->nullable();
-            $table->integer('amount');
-            $table->string('description', 255);
-            $table->timestamps();
-        });
-
         Schema::create('notifications', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
@@ -42,10 +32,6 @@ return new class extends Migration
             $table->foreignId('validated_by')->nullable()->after('admin_notes')->constrained('users')->nullOnDelete();
         });
 
-        Schema::table('user_badges', function (Blueprint $table) {
-            $table->unique(['user_id', 'badge_id']);
-        });
-
         Schema::table('team_members', function (Blueprint $table) {
             $table->unique(['team_id', 'user_id']);
         });
@@ -57,17 +43,12 @@ return new class extends Migration
             $table->dropUnique(['team_id', 'user_id']);
         });
 
-        Schema::table('user_badges', function (Blueprint $table) {
-            $table->dropUnique(['user_id', 'badge_id']);
-        });
-
         Schema::table('submissions', function (Blueprint $table) {
             $table->dropConstrainedForeignId('validated_by');
             $table->dropColumn(['participation_role', 'activity_date']);
         });
 
         Schema::dropIfExists('notifications');
-        Schema::dropIfExists('xp_logs');
         Schema::dropIfExists('mission_registrations');
     }
 };
