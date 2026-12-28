@@ -132,8 +132,9 @@
                         </div>
 
                         <div class="space-y-3 pt-1">
-                            <button id="loginSubmitBtn" class="w-full py-3.5 px-6 min-h-[48px] rounded-[50px] bg-[#0096FF] hover:bg-[#38AEFF] text-[#091128] font-semibold text-[14px] transition-colors flex items-center justify-center gap-2" type="submit">
+                            <button id="loginSubmitBtn" class="cq-cta-sheen group w-full py-3.5 px-6 min-h-[48px] rounded-[50px] bg-[#0096FF] hover:bg-[#38AEFF] text-[#091128] font-semibold text-[14px] flex items-center justify-center gap-2" type="submit">
                                 <span id="btn-submit-text">Masuk Portal</span>
+                                <span class="material-symbols-outlined text-[18px] transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true">arrow_forward</span>
                             </button>
 
                             <p class="text-center text-[13px] text-[#475569] pt-1">

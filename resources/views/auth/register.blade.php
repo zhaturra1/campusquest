@@ -83,8 +83,9 @@
                     </div>
                 </div>
 
-                <button id="registerSubmitBtn" type="submit" class="w-full py-3.5 px-6 min-h-[48px] rounded-[50px] bg-[#CBF36A] hover:bg-[#BCE853] text-[#143D2D] font-bold text-[14px] transition-colors">
-                    Buat Akun Mahasiswa
+                <button id="registerSubmitBtn" type="submit" class="cq-cta-sheen group w-full py-3.5 px-6 min-h-[48px] rounded-[50px] bg-[#CBF36A] hover:bg-[#BCE853] text-[#143D2D] font-bold text-[14px] inline-flex items-center justify-center gap-2">
+                    <span>Buat Akun Mahasiswa</span>
+                    <span class="material-symbols-outlined text-[18px] transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true">arrow_forward</span>
                 </button>
             </form>
         </section>

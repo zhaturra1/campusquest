@@ -20,14 +20,216 @@
         .font-display-editorial {
             font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
         }
+
+        /* YMHC-inspired kinetic micro-interactions (pure CSS, GPU-composited) */
+        :root {
+            --cq-ease-emphasis: cubic-bezier(0.22, 1, 0.36, 1);
+            --cq-ease-soft: cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        /* 1. Smart Floating Header auto-hide on scroll down */
+        .cq-header-bar {
+            transition: transform 400ms var(--cq-ease-soft);
+            will-change: transform;
+        }
+        .cq-header-bar.is-hidden {
+            transform: translateY(-160%);
+        }
+
+        /* 2. Nav link geometric shape pop-up from below */
+        .cq-nav-link {
+            position: relative;
+        }
+        .cq-nav-shape {
+            position: absolute;
+            left: 50%;
+            bottom: 3px;
+            opacity: 0;
+            transform: translate(-50%, 14px) scale(0.6);
+            transition: transform 460ms var(--cq-ease-emphasis), opacity 300ms ease;
+            pointer-events: none;
+        }
+        .cq-nav-link:hover .cq-nav-shape,
+        .cq-nav-link:focus-visible .cq-nav-shape {
+            opacity: 1;
+            transform: translate(-50%, 0) scale(1);
+        }
+
+        /* 3. Header Outline Pill CTA: sliding arrow badge reveal */
+        .cq-btn-slide-badge {
+            position: relative;
+            overflow: hidden;
+            padding-left: 22px;
+            padding-right: 22px;
+            transition: padding 480ms var(--cq-ease-emphasis),
+                        background-color 240ms ease,
+                        border-color 240ms ease,
+                        color 240ms ease,
+                        transform 200ms var(--cq-ease-emphasis);
+        }
+        .cq-btn-slide-badge .cq-slide-orb {
+            position: absolute;
+            left: 5px;
+            top: 50%;
+            width: 32px;
+            height: 32px;
+            border-radius: 9999px;
+            background-color: #CBF36A;
+            color: #000B7F;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transform: translate3d(-44px, -50%, 0) rotate(-40deg) scale(0.8);
+            opacity: 0;
+            transition: transform 520ms var(--cq-ease-emphasis), opacity 260ms ease;
+            pointer-events: none;
+        }
+        .cq-btn-slide-badge:hover,
+        .cq-btn-slide-badge:focus-visible {
+            padding-left: 44px;
+            padding-right: 18px;
+            background-color: #000B7F;
+            border-color: #000B7F;
+            color: #FFFFFF;
+        }
+        .cq-btn-slide-badge:hover .cq-slide-orb,
+        .cq-btn-slide-badge:focus-visible .cq-slide-orb {
+            transform: translate3d(0, -50%, 0) rotate(0deg) scale(1);
+            opacity: 1;
+        }
+        .cq-btn-slide-badge:active {
+            transform: scale(0.97);
+        }
+
+        /* 4. Tilted dual-line kinetic label roll (YMHC Get in touch / Subscribe feel) */
+        .cq-roll-wrap {
+            position: relative;
+            display: inline-block;
+            overflow: hidden;
+            height: 1.35em;
+            line-height: 1.35em;
+            vertical-align: middle;
+        }
+        .cq-roll-line {
+            display: block;
+            transition: transform 420ms var(--cq-ease-emphasis);
+            will-change: transform;
+        }
+        .cq-roll-line--top {
+            transform: translateY(0) rotate(0deg);
+        }
+        .cq-roll-line--bottom {
+            position: absolute;
+            left: 0;
+            top: 100%;
+            width: 100%;
+            transform: translateY(0) rotate(4.5deg);
+            transform-origin: left center;
+        }
+        .group:hover .cq-roll-line--top,
+        .group:focus-visible .cq-roll-line--top {
+            transform: translateY(-108%) rotate(-4.5deg);
+        }
+        .group:hover .cq-roll-line--bottom,
+        .group:focus-visible .cq-roll-line--bottom {
+            transform: translateY(-100%) rotate(0deg);
+        }
+
+        /* Primary CTA: kinetic sheen sweep + lift + press */
+        .cq-btn-primary {
+            position: relative;
+            overflow: hidden;
+            transition: transform 240ms var(--cq-ease-emphasis),
+                        box-shadow 240ms var(--cq-ease-emphasis),
+                        background-color 180ms ease;
+        }
+        .cq-btn-primary::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.45) 50%, transparent 75%);
+            transform: translateX(-130%);
+            transition: transform 620ms var(--cq-ease-emphasis);
+            pointer-events: none;
+        }
+        .cq-btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px -8px rgba(203, 243, 106, 0.48);
+        }
+        .cq-btn-primary:hover::after {
+            transform: translateX(130%);
+        }
+        .cq-btn-primary:active {
+            transform: translateY(0) scale(0.97);
+        }
+
+        .cq-btn-lift {
+            transition: transform 220ms var(--cq-ease-emphasis),
+                        box-shadow 220ms var(--cq-ease-emphasis),
+                        background-color 180ms ease,
+                        border-color 180ms ease,
+                        color 180ms ease;
+        }
+        .cq-btn-lift:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 22px -10px rgba(0, 11, 127, 0.28);
+        }
+        .cq-btn-lift:active {
+            transform: translateY(0) scale(0.97);
+        }
+
+        .cq-card-lift {
+            transition: transform 260ms var(--cq-ease-emphasis),
+                        box-shadow 260ms var(--cq-ease-emphasis),
+                        border-color 200ms ease;
+        }
+        .cq-card-lift:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 18px 36px -18px rgba(0, 11, 127, 0.22);
+        }
+
+        .cq-hero-scrim {
+            background: linear-gradient(96deg, rgba(0, 11, 127, 0.94) 0%, rgba(0, 11, 127, 0.80) 42%, rgba(0, 11, 127, 0.26) 72%, rgba(0, 11, 127, 0.12) 100%);
+        }
+        @media (max-width: 1023px) {
+            .cq-hero-scrim {
+                background: linear-gradient(180deg, rgba(0, 11, 127, 0.86) 0%, rgba(0, 11, 127, 0.72) 55%, rgba(0, 11, 127, 0.92) 100%);
+            }
+        }
+
+        @keyframes cqHeroDrift {
+            0% { transform: scale(1.02) translate3d(0, 0, 0); }
+            50% { transform: scale(1.06) translate3d(-1%, -0.5%, 0); }
+            100% { transform: scale(1.02) translate3d(0, 0, 0); }
+        }
+        .cq-hero-photo {
+            animation: cqHeroDrift 22s ease-in-out infinite;
+            will-change: transform;
+        }
+
+        .cq-reveal {
+            opacity: 0;
+            transform: translateY(18px);
+            transition: opacity 520ms var(--cq-ease-emphasis),
+                        transform 520ms var(--cq-ease-emphasis);
+        }
+        .cq-reveal.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .cq-hero-photo { animation: none; }
+            .cq-reveal { opacity: 1; transform: none; transition: none; }
+            .cq-header-bar, .cq-nav-shape, .cq-btn-slide-badge, .cq-btn-slide-badge .cq-slide-orb,
+            .cq-roll-line, .cq-btn-primary, .cq-btn-primary::after, .cq-btn-lift, .cq-card-lift {
+                transition: none;
+            }
+        }
     </style>
 </head>
 <body class="min-h-screen bg-[#FBFBFA] text-[#111827] antialiased selection:bg-[#CBF36A] selection:text-[#000B7F]">
-    @php
-        $leadStudent = ($topStudents ?? collect())->first();
-    @endphp
-
-    <header class="sticky top-0 z-40 pt-4 sm:pt-6 px-4 sm:px-6 pointer-events-none">
+    <header id="landingHeader" class="cq-header-bar sticky top-0 z-40 pt-4 sm:pt-6 px-4 sm:px-6 pointer-events-none">
         <div class="max-w-[1360px] mx-auto flex flex-col items-center">
             <nav aria-label="Navigasi Utama" class="pointer-events-auto w-full lg:w-fit bg-[#FBFBFA]/95 backdrop-blur-md border border-[#C2CDFF] rounded-tl-[4px] rounded-tr-[32px] rounded-br-[32px] rounded-bl-[32px] px-4 sm:px-8 py-3 flex items-center justify-between gap-2 lg:gap-14">
                 <div class="flex items-center gap-3.5">
@@ -45,15 +247,30 @@
                 </div>
 
                 <div class="hidden lg:flex items-center gap-7 text-[14px] font-medium text-[#111827]">
-                    <a href="#fakta-kampus" class="min-h-[44px] inline-flex items-center hover:text-[#0047BB] transition-colors">Ringkasan</a>
-                    <a href="#misi-terbuka" class="min-h-[44px] inline-flex items-center hover:text-[#0047BB] transition-colors">Misi</a>
-                    <a href="#modul-kelompok" class="min-h-[44px] inline-flex items-center hover:text-[#0047BB] transition-colors">Modul</a>
-                    <a href="{{ route('dashboard') }}" class="min-h-[44px] inline-flex items-center hover:text-[#0047BB] transition-colors">Dashboard</a>
+                    <a href="#fakta-kampus" class="cq-nav-link min-h-[44px] inline-flex items-center hover:text-[#0047BB] transition-colors">
+                        <span>Ringkasan</span>
+                        <span class="cq-nav-shape w-2 h-2 rounded-full bg-[#0096FF]" aria-hidden="true"></span>
+                    </a>
+                    <a href="#misi-terbuka" class="cq-nav-link min-h-[44px] inline-flex items-center hover:text-[#0047BB] transition-colors">
+                        <span>Misi</span>
+                        <span class="cq-nav-shape w-2.5 h-2.5 rotate-45 rounded-[2px] bg-[#A6D13E]" aria-hidden="true"></span>
+                    </a>
+                    <a href="#modul-kelompok" class="cq-nav-link min-h-[44px] inline-flex items-center hover:text-[#0047BB] transition-colors">
+                        <span>Modul</span>
+                        <span class="cq-nav-shape w-3.5 h-1.5 rounded-full bg-[#000B7F]" aria-hidden="true"></span>
+                    </a>
+                    <a href="{{ route('dashboard') }}" class="cq-nav-link min-h-[44px] inline-flex items-center hover:text-[#0047BB] transition-colors">
+                        <span>Dashboard</span>
+                        <span class="cq-nav-shape w-2 h-2 rounded-full bg-[#0047BB]" aria-hidden="true"></span>
+                    </a>
                 </div>
 
                 <div class="flex items-center gap-2">
-                    <a href="{{ route('login') }}" class="px-4 sm:px-6 py-2.5 min-h-[44px] rounded-[50px] border-[1.5px] border-[#0077E6] text-[#000B7F] hover:bg-[#0096FF] hover:border-[#0096FF] hover:text-[#091128] font-semibold text-[13px] whitespace-nowrap transition-colors inline-flex items-center justify-center">
-                        Masuk SSO
+                    <a href="{{ route('login') }}" class="cq-btn-slide-badge py-2.5 min-h-[44px] rounded-[50px] border-[1.5px] border-[#0077E6] text-[#000B7F] font-semibold text-[13px] whitespace-nowrap inline-flex items-center justify-center">
+                        <span class="cq-slide-orb" aria-hidden="true">
+                            <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+                        </span>
+                        <span>Masuk SSO</span>
                     </a>
                     <button type="button" id="landingMenuBtn" aria-label="Buka Menu Navigasi" aria-expanded="false" aria-controls="landingMobileDrawer" onclick="toggleLandingMenu()" class="lg:hidden w-11 h-11 min-w-[44px] min-h-[44px] rounded-full border border-[#C2CDFF] bg-white text-[#000B7F] inline-flex items-center justify-center">
                         <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
@@ -71,49 +288,63 @@
     </header>
 
     <main class="max-w-[1360px] mx-auto px-4 sm:px-6 flex flex-col gap-6 sm:gap-8">
-        <section class="relative pt-14 pb-16 sm:pt-20 sm:pb-24 flex flex-col items-center text-center overflow-hidden">
-            <svg class="hidden xl:block absolute top-6 left-1/2 -translate-x-1/2 w-[1060px] h-[310px] pointer-events-none" width="1060" height="310" viewBox="0 0 1060 310" fill="none" aria-hidden="true">
-                <path d="M95 54 C 185 110, 225 225, 260 272 C 365 95, 650 12, 955 70" stroke="#B6C3FF" stroke-width="1.5" stroke-dasharray="2.5 5.5" stroke-linecap="round"/>
-            </svg>
+        <section class="relative mt-2 rounded-[36px] overflow-hidden bg-[#000B7F] min-h-[520px] sm:min-h-[580px] lg:min-h-[610px] flex items-center">
+            <img
+                src="{{ asset('images/landing/hero-campus-quest.jpg') }}"
+                alt="Mahasiswa Telkom University berkolaborasi membawa laptop di area kampus"
+                width="1408"
+                height="768"
+                fetchpriority="high"
+                class="cq-hero-photo absolute inset-0 w-full h-full object-cover object-[70%_25%] sm:object-right select-none"
+            >
+            <div class="cq-hero-scrim absolute inset-0" aria-hidden="true"></div>
 
-            <span class="hidden xl:inline-block absolute top-8 left-[5%] font-display-editorial font-semibold text-[15px] text-[#434EDB]" aria-hidden="true">
-                Bukti resmi
-            </span>
-            <span class="hidden xl:inline-block absolute bottom-16 left-[21%] font-display-editorial font-semibold text-[15px] text-[#434EDB]" aria-hidden="true">
-                tervalidasi
-            </span>
-            <span class="hidden xl:inline-block absolute top-12 right-[4%] font-display-editorial font-semibold text-[15px] text-[#434EDB]" aria-hidden="true">
-                portofolio PDF
-            </span>
+            <div class="relative z-10 w-full px-6 py-12 sm:px-12 lg:px-16 lg:py-16 flex flex-col lg:flex-row lg:items-end justify-between gap-10">
+                <div class="max-w-[560px]">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/12 backdrop-blur-md border border-white/20 text-[#CBF36A] text-[12px] font-semibold">
+                        <span class="w-2 h-2 rounded-full bg-[#CBF36A]" aria-hidden="true"></span>
+                        <span>Telkom University • Portofolio &amp; Gamifikasi</span>
+                    </div>
 
-            <h1 class="relative z-10 font-display-editorial font-medium text-[36px] sm:text-[48px] lg:text-[56px] leading-[1.22] tracking-[-0.02em] text-[#000B7F] max-w-[820px] mx-auto">
-                Ubah <span class="text-[#0057D9]">keaktifan</span>
-                <span class="inline-flex items-center justify-center align-middle w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-[#EEF5FF] border border-[#C2CDFF] mx-1">
-                    <img src="{{ asset('/images/badges/badge-academic-maestro.svg') }}" alt="Lencana Akademik" width="32" height="32" fetchpriority="high" class="w-7 h-7 sm:w-8 sm:h-8 object-contain">
-                </span>
-                kampus menjadi <span class="text-[#0057D9]">portofolio</span>
-                <span class="inline-flex items-center justify-center align-middle w-11 h-11 sm:w-14 sm:h-14 rounded-[18px] bg-[#CBF36A] -rotate-6 mx-1">
-                    <img src="{{ asset('/images/badges/role-crest-shield.svg') }}" alt="Perisai Skuad" width="30" height="30" class="w-6 h-6 sm:w-7 sm:h-7 object-contain">
-                </span>
-                prestasi,
-                <span class="inline-flex items-center justify-center align-middle px-3.5 py-1 rounded-[16px] bg-[#0047BB] text-white text-[16px] sm:text-[20px] font-semibold rotate-3 mx-1">
-                    +XP
-                </span>
-                bersama
-            </h1>
+                    <h1 class="mt-5 font-display-editorial font-semibold text-[34px] sm:text-[46px] lg:text-[54px] leading-[1.14] tracking-[-0.02em] text-white">
+                        Ubah keaktifan kampus menjadi <span class="text-[#CBF36A]">portofolio prestasi</span>
+                    </h1>
 
-            <p class="relative z-10 mt-6 text-[16px] sm:text-[18px] leading-[1.6] text-[#1E293B] max-w-[500px] mx-auto">
-                Catat kegiatan akademik, lomba, dan kepanitiaan Telkom University menjadi portofolio terverifikasi.
-            </p>
+                    <p class="mt-4 text-[15px] sm:text-[17px] leading-[1.6] text-[#E2E8F0] max-w-[480px]">
+                        Catat kegiatan akademik, lomba, dan kepanitiaan resmi menjadi XP, lencana, serta CV digital siap cetak.
+                    </p>
 
-            <div class="relative z-10 mt-9 flex flex-wrap items-center justify-center gap-3.5">
-                <a href="{{ route('dashboard') }}" class="group relative overflow-hidden pl-11 pr-7 py-3.5 min-h-[48px] rounded-[50px] bg-[#0096FF] hover:bg-[#38AEFF] text-[#091128] font-semibold text-[14px] transition-colors inline-flex items-center justify-center">
-                    <span class="absolute left-0 top-1/2 -translate-y-1/2 w-6 h-11 rounded-r-full bg-[#0047BB] group-hover:w-7 transition-all" aria-hidden="true"></span>
-                    <span>Buka Dashboard</span>
-                </a>
-                <a href="{{ route('login') }}" class="px-7 py-3.5 min-h-[48px] rounded-[50px] border-[1.5px] border-[#0057D9] text-[#000B7F] hover:bg-[#EEF5FF] font-semibold text-[14px] transition-colors inline-flex items-center justify-center">
-                    Masuk Portal SSO
-                </a>
+                    <div class="mt-8 flex flex-wrap items-center gap-3.5">
+                        <a href="{{ route('dashboard') }}" class="cq-btn-primary group px-7 py-3.5 min-h-[50px] rounded-[50px] bg-[#CBF36A] hover:bg-[#d8fa82] text-[#091128] font-semibold text-[14px] inline-flex items-center justify-center gap-2.5">
+                            <span class="cq-roll-wrap">
+                                <span class="cq-roll-line cq-roll-line--top">Buka Dashboard</span>
+                                <span class="cq-roll-line cq-roll-line--bottom" aria-hidden="true">Buka Dashboard</span>
+                            </span>
+                            <span class="material-symbols-outlined text-[18px] transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">arrow_forward</span>
+                        </a>
+                        <a href="{{ route('login') }}" class="cq-btn-lift group px-7 py-3.5 min-h-[50px] rounded-[50px] bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/30 text-white font-semibold text-[14px] inline-flex items-center justify-center gap-2">
+                            <span class="cq-roll-wrap">
+                                <span class="cq-roll-line cq-roll-line--top">Masuk Portal SSO</span>
+                                <span class="cq-roll-line cq-roll-line--bottom" aria-hidden="true">Masuk Portal SSO</span>
+                            </span>
+                            <span class="material-symbols-outlined text-[17px] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true">arrow_outward</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="hidden lg:flex items-center gap-4 px-5 py-4 rounded-[24px] bg-[#000B7F]/75 backdrop-blur-md border border-white/20 text-white shrink-0">
+                    <div class="w-11 h-11 rounded-full bg-[#CBF36A] text-[#091128] flex items-center justify-center shrink-0" aria-hidden="true">
+                        <span class="material-symbols-outlined text-[22px]">workspace_premium</span>
+                    </div>
+                    <div>
+                        <p class="font-display-editorial font-bold text-[22px] leading-none text-white">
+                            {{ number_format($totalXp ?? 0) }} <span class="text-[#CBF36A] text-[14px] font-semibold">XP</span>
+                        </p>
+                        <p class="mt-1 text-[12px] text-[#D6DDFB]">
+                            Terverifikasi • {{ $studentCount ?? 0 }} mahasiswa aktif
+                        </p>
+                    </div>
+                </div>
             </div>
         </section>
 
@@ -126,58 +357,58 @@
                     {{ number_format($totalXp ?? 0) }}
                 </div>
                 <p class="mt-3 text-[16px] font-medium max-w-[260px] leading-snug">
-                    XP terverifikasi dari {{ $studentCount ?? 0 }} mahasiswa Kelompok 5
+                    XP terverifikasi dari {{ $studentCount ?? 0 }} mahasiswa aktif
                 </p>
             </div>
 
-            <div class="rounded-[36px] bg-[#000B7F] text-white p-8 sm:p-10 min-h-[340px] flex flex-col justify-between">
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                    <span class="px-3.5 py-1 rounded-full bg-white/15 text-white text-[12px] font-semibold">
-                        Cuplikan Portofolio Terverifikasi
-                    </span>
-                    <span class="text-[12px] text-[#C2CDFF] font-medium">
-                        Siap Cetak A4 / PDF
-                    </span>
+            <div class="group rounded-[36px] bg-[#000B7F] text-white overflow-hidden min-h-[340px] flex flex-col justify-between">
+                <div class="relative h-44 sm:h-48 overflow-hidden">
+                    <img
+                        src="{{ asset('images/landing/showcase-collaboration.jpg') }}"
+                        alt="Mahasiswa menyusun portofolio digital bersama di ruang kolaborasi kampus"
+                        width="1408"
+                        height="768"
+                        loading="lazy"
+                        class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                    >
+                    <div class="absolute inset-0 bg-gradient-to-t from-[#000B7F] via-[#000B7F]/35 to-transparent" aria-hidden="true"></div>
+                    <div class="absolute top-4 left-5 right-5 flex flex-wrap items-center justify-between gap-2">
+                        <span class="px-3.5 py-1 rounded-full bg-[#000B7F]/80 backdrop-blur-md border border-white/20 text-white text-[12px] font-semibold">
+                            Portofolio Digital Terverifikasi
+                        </span>
+                        <span class="px-3 py-1 rounded-full bg-[#CBF36A] text-[#143D2D] text-[11px] font-bold">
+                            Siap Cetak A4 / PDF
+                        </span>
+                    </div>
                 </div>
 
-                @if($leadStudent)
-                    @php
-                        $leadInit = collect(explode(' ', $leadStudent->name))->map(fn($w) => strtoupper(substr($w, 0, 1)))->take(2)->implode('');
-                    @endphp
-                    <div class="my-6 p-5 rounded-[24px] bg-white/10 border border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div class="flex items-center gap-3.5">
-                            <div class="w-12 h-12 rounded-full bg-[#CBF36A] text-[#143D2D] font-display-editorial font-bold text-[16px] flex items-center justify-center shrink-0" aria-hidden="true">
-                                {{ $leadInit }}
-                            </div>
-                            <div>
-                                <p class="font-display-editorial font-semibold text-[18px] text-white leading-tight">{{ $leadStudent->name }}</p>
-                                <p class="text-[13px] text-[#D6DDFB] mt-0.5">NIM {{ $leadStudent->nim }} • {{ $leadStudent->faculty }}</p>
-                            </div>
-                        </div>
-                        <div class="text-left sm:text-right">
-                            <span class="inline-block px-3 py-1 rounded-full bg-[#CBF36A] text-[#143D2D] text-[12px] font-bold">
-                                Level {{ $leadStudent->level }} • {{ number_format($leadStudent->xp) }} XP
-                            </span>
-                        </div>
+                <div class="px-7 pb-7 pt-3 flex flex-col gap-5">
+                    <div>
+                        <h2 class="font-display-editorial font-semibold text-[22px] sm:text-[25px] leading-snug text-white">
+                            Rekam jejak kegiatan kampus otomatis tersusun jadi CV ATS
+                        </h2>
+                        <p class="mt-1.5 text-[13px] text-[#D6DDFB]">
+                            Data prestasi bersifat privat dan hanya dapat diakses penuh setelah masuk dengan akun SSO kampus.
+                        </p>
                     </div>
-                @endif
 
-                <div class="flex flex-wrap items-center justify-between gap-4">
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-11 h-11 rounded-full bg-white flex items-center justify-center">
-                            <img src="{{ asset('/images/badges/badge-campus-pioneer.svg') }}" alt="Lencana Campus Pioneer" width="26" height="26" class="w-[26px] h-[26px] object-contain">
+                    <div class="flex flex-wrap items-center justify-between gap-4">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-10 h-10 rounded-full bg-white flex items-center justify-center">
+                                <img src="{{ asset('/images/badges/badge-campus-pioneer.svg') }}" alt="Lencana Campus Pioneer" width="24" height="24" class="w-[24px] h-[24px] object-contain">
+                            </div>
+                            <div class="w-10 h-10 rounded-full bg-white flex items-center justify-center">
+                                <img src="{{ asset('/images/badges/badge-social-warrior.svg') }}" alt="Lencana Social Warrior" width="24" height="24" class="w-[24px] h-[24px] object-contain">
+                            </div>
+                            <div class="w-10 h-10 rounded-full bg-white flex items-center justify-center">
+                                <img src="{{ asset('/images/badges/badge-hackathon-champion.svg') }}" alt="Lencana Hackathon Champion" width="24" height="24" class="w-[24px] h-[24px] object-contain">
+                            </div>
                         </div>
-                        <div class="w-11 h-11 rounded-full bg-white flex items-center justify-center">
-                            <img src="{{ asset('/images/badges/badge-social-warrior.svg') }}" alt="Lencana Social Warrior" width="26" height="26" class="w-[26px] h-[26px] object-contain">
-                        </div>
-                        <div class="w-11 h-11 rounded-full bg-white flex items-center justify-center">
-                            <img src="{{ asset('/images/badges/badge-hackathon-champion.svg') }}" alt="Lencana Hackathon Champion" width="26" height="26" class="w-[26px] h-[26px] object-contain">
-                        </div>
+                        <a href="{{ route('portfolio.index') }}" class="cq-btn-lift group/btn px-5 py-2.5 min-h-[44px] rounded-[50px] bg-white text-[#000B7F] hover:bg-[#CBF36A] hover:text-[#143D2D] font-semibold text-[13px] inline-flex items-center gap-1.5">
+                            <span>Buka Portofolio Digital</span>
+                            <span class="material-symbols-outlined text-[16px] transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" aria-hidden="true">arrow_outward</span>
+                        </a>
                     </div>
-                    <a href="{{ route('portfolio.index') }}" class="px-5 py-2.5 min-h-[44px] rounded-[50px] bg-white text-[#000B7F] hover:bg-[#CBF36A] hover:text-[#143D2D] font-semibold text-[13px] transition-colors inline-flex items-center gap-1.5">
-                        <span>Buka Portofolio Digital</span>
-                        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_outward</span>
-                    </a>
                 </div>
             </div>
 
@@ -193,39 +424,52 @@
                 </p>
             </div>
 
-            <div class="rounded-[36px] bg-[#EEF5FF] border border-[#C2CDFF] text-[#000B7F] p-8 sm:p-10 min-h-[280px] flex flex-col justify-between">
-                <div>
-                    <span class="px-3.5 py-1 rounded-full bg-white border border-[#C2CDFF] text-[#000B7F] text-[12px] font-semibold">
+            <div class="group rounded-[36px] bg-[#EEF5FF] border border-[#C2CDFF] text-[#000B7F] overflow-hidden min-h-[300px] flex flex-col justify-between">
+                <div class="relative h-40 sm:h-44 overflow-hidden">
+                    <img
+                        src="{{ asset('images/landing/mission-community.jpg') }}"
+                        alt="Mahasiswa kepanitiaan dan relawan berkolaborasi di area kampus"
+                        width="1408"
+                        height="768"
+                        loading="lazy"
+                        class="w-full h-full object-cover object-[50%_22%] transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                    >
+                    <div class="absolute inset-0 bg-gradient-to-t from-[#EEF5FF] via-transparent to-transparent" aria-hidden="true"></div>
+                    <span class="absolute top-4 left-5 px-3.5 py-1 rounded-full bg-white/90 backdrop-blur-md border border-[#C2CDFF] text-[#000B7F] text-[12px] font-semibold">
                         Skuad Kolaborasi
                     </span>
-                    <h2 class="font-display-editorial font-semibold text-[26px] sm:text-[32px] leading-[1.3] mt-4">
-                        {{ $teamCount ?? 0 }} skuad lintas fakultas
-                    </h2>
                 </div>
 
-                <div class="pt-6 flex flex-wrap items-center justify-between gap-4">
-                    <div class="flex items-center gap-2">
-                        <div class="w-10 h-10 rounded-full bg-white border border-[#C2CDFF] flex items-center justify-center">
-                            <img src="{{ asset('/images/badges/role-captain.svg') }}" alt="Peran Captain" width="22" height="22" class="w-[22px] h-[22px] object-contain">
+                <div class="px-7 pb-7 pt-2 flex flex-col gap-5">
+                    <h2 class="font-display-editorial font-semibold text-[24px] sm:text-[28px] leading-[1.28]">
+                        {{ $teamCount ?? 0 }} skuad lintas fakultas aktif berkolaborasi
+                    </h2>
+
+                    <div class="flex flex-wrap items-center justify-between gap-4">
+                        <div class="flex items-center gap-2">
+                            <div class="w-10 h-10 rounded-full bg-white border border-[#C2CDFF] flex items-center justify-center">
+                                <img src="{{ asset('/images/badges/role-captain.svg') }}" alt="Peran Captain" width="22" height="22" class="w-[22px] h-[22px] object-contain">
+                            </div>
+                            <div class="w-10 h-10 rounded-full bg-white border border-[#C2CDFF] flex items-center justify-center">
+                                <img src="{{ asset('/images/badges/role-strategist.svg') }}" alt="Peran Strategist" width="22" height="22" class="w-[22px] h-[22px] object-contain">
+                            </div>
+                            <div class="w-10 h-10 rounded-full bg-white border border-[#C2CDFF] flex items-center justify-center">
+                                <img src="{{ asset('/images/badges/role-builder.svg') }}" alt="Peran Builder" width="22" height="22" class="w-[22px] h-[22px] object-contain">
+                            </div>
+                            <div class="w-10 h-10 rounded-full bg-white border border-[#C2CDFF] flex items-center justify-center">
+                                <img src="{{ asset('/images/badges/role-researcher.svg') }}" alt="Peran Researcher" width="22" height="22" class="w-[22px] h-[22px] object-contain">
+                            </div>
                         </div>
-                        <div class="w-10 h-10 rounded-full bg-white border border-[#C2CDFF] flex items-center justify-center">
-                            <img src="{{ asset('/images/badges/role-strategist.svg') }}" alt="Peran Strategist" width="22" height="22" class="w-[22px] h-[22px] object-contain">
-                        </div>
-                        <div class="w-10 h-10 rounded-full bg-white border border-[#C2CDFF] flex items-center justify-center">
-                            <img src="{{ asset('/images/badges/role-builder.svg') }}" alt="Peran Builder" width="22" height="22" class="w-[22px] h-[22px] object-contain">
-                        </div>
-                        <div class="w-10 h-10 rounded-full bg-white border border-[#C2CDFF] flex items-center justify-center">
-                            <img src="{{ asset('/images/badges/role-researcher.svg') }}" alt="Peran Researcher" width="22" height="22" class="w-[22px] h-[22px] object-contain">
-                        </div>
+                        <a href="{{ route('teams.index') }}" class="cq-btn-lift group/btn px-5 py-2.5 min-h-[44px] rounded-[50px] border-[1.5px] border-[#0057D9] text-[#000B7F] hover:bg-[#000B7F] hover:border-[#000B7F] hover:text-white font-semibold text-[13px] inline-flex items-center gap-1.5">
+                            <span>Kelola Skuad Tim</span>
+                            <span class="material-symbols-outlined text-[16px] transition-transform duration-200 group-hover/btn:translate-x-0.5" aria-hidden="true">arrow_forward</span>
+                        </a>
                     </div>
-                    <a href="{{ route('teams.index') }}" class="px-5 py-2.5 min-h-[44px] rounded-[50px] border-[1.5px] border-[#0057D9] text-[#000B7F] hover:bg-white font-semibold text-[13px] transition-colors inline-flex items-center">
-                        Kelola Skuad Tim
-                    </a>
                 </div>
             </div>
         </section>
 
-        <section id="misi-terbuka" class="rounded-[40px] bg-[#0047BB] text-white px-6 py-12 sm:px-12 sm:py-16">
+        <section id="misi-terbuka" class="cq-reveal rounded-[40px] bg-[#0047BB] text-white px-6 py-12 sm:px-12 sm:py-16">
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
                 <div class="max-w-xl">
                     <p class="text-[13px] font-semibold text-[#CBF36A]">Katalog Kegiatan Kampus</p>
@@ -233,35 +477,60 @@
                         Misi kegiatan yang terbuka untuk diikuti pekan ini
                     </h2>
                 </div>
-                <a href="{{ route('missions.index') }}" class="px-6 py-3 min-h-[48px] rounded-[50px] bg-white text-[#000B7F] hover:bg-[#CBF36A] hover:text-[#143D2D] font-semibold text-[14px] transition-colors inline-flex items-center justify-center shrink-0 self-start md:self-auto">
-                    Buka Seluruh Katalog ({{ $missionCount ?? 5 }} Misi)
+                <a href="{{ route('missions.index') }}" class="cq-btn-lift group px-6 py-3 min-h-[48px] rounded-[50px] bg-white text-[#000B7F] hover:bg-[#CBF36A] hover:text-[#143D2D] font-semibold text-[14px] inline-flex items-center justify-center gap-2 shrink-0 self-start md:self-auto">
+                    <span>Buka Seluruh Katalog ({{ $missionCount ?? 5 }} Misi)</span>
+                    <span class="material-symbols-outlined text-[17px] transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true">arrow_forward</span>
                 </a>
             </div>
 
+            @php
+                $missionPhotos = [
+                    'images/landing/showcase-collaboration.jpg',
+                    'images/landing/mission-community.jpg',
+                    'images/landing/hero-campus-quest.jpg',
+                ];
+            @endphp
             <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-                @forelse(($featuredMissions ?? collect()) as $mission)
-                    <article class="rounded-[28px] bg-[#EEF5FF] text-[#000B7F] overflow-hidden flex flex-col justify-between min-h-[300px]">
-                        <div class="p-6 sm:p-7 space-y-4">
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                <span class="px-3.5 py-1 rounded-full bg-[#FFF0D9] text-[#5C3400] text-[12px] font-semibold">
-                                    {{ $mission->category }}
-                                </span>
-                                <span class="px-3.5 py-1 rounded-full bg-[#CBF36A] text-[#143D2D] text-[12px] font-bold">
-                                    +{{ $mission->xp_reward }} XP
-                                </span>
+                @forelse(($featuredMissions ?? collect()) as $idx => $mission)
+                    @php
+                        $photoPath = $missionPhotos[$idx % count($missionPhotos)];
+                    @endphp
+                    <article class="cq-card-lift group rounded-[28px] bg-[#EEF5FF] text-[#000B7F] overflow-hidden flex flex-col justify-between">
+                        <div>
+                            <div class="relative aspect-[16/10] overflow-hidden bg-[#000B7F]">
+                                <img
+                                    src="{{ asset($photoPath) }}"
+                                    alt="Ilustrasi kegiatan {{ $mission->title }}"
+                                    width="1408"
+                                    height="768"
+                                    loading="lazy"
+                                    class="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.05]"
+                                >
+                                <div class="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#000B7F]/65 to-transparent" aria-hidden="true"></div>
+                                <div class="absolute top-3.5 left-4 right-4 flex items-center justify-between gap-2">
+                                    <span class="px-3 py-1 rounded-full bg-white/92 backdrop-blur-sm text-[#000B7F] text-[12px] font-semibold">
+                                        {{ $mission->category }}
+                                    </span>
+                                    <span class="px-3 py-1 rounded-full bg-[#CBF36A] text-[#143D2D] text-[12px] font-bold">
+                                        +{{ $mission->xp_reward }} XP
+                                    </span>
+                                </div>
                             </div>
-                            <h3 class="font-display-editorial font-semibold text-[20px] leading-[1.32] text-[#000B7F]">
-                                {{ $mission->title }}
-                            </h3>
-                            <p class="text-[13px] font-medium text-[#334155]">
-                                {{ $mission->location }} • Batas {{ \Carbon\Carbon::parse($mission->deadline)->format('d M Y') }}
-                            </p>
+
+                            <div class="p-6 space-y-2.5">
+                                <h3 class="font-display-editorial font-semibold text-[19px] leading-[1.32] text-[#000B7F]">
+                                    {{ $mission->title }}
+                                </h3>
+                                <p class="text-[13px] font-medium text-[#334155]">
+                                    Batas {{ \Carbon\Carbon::parse($mission->deadline)->format('d M Y') }}
+                                </p>
+                            </div>
                         </div>
 
-                        <div class="pt-2 flex items-end justify-between">
-                            <a href="{{ route('missions.index') }}" class="bg-white hover:bg-[#CBF36A] text-[#000B7F] hover:text-[#143D2D] rounded-tr-[24px] px-6 py-3.5 min-h-[48px] font-semibold text-[13px] transition-colors inline-flex items-center gap-2">
+                        <div class="pt-1 flex items-end justify-between">
+                            <a href="{{ route('missions.index') }}" class="group/btn bg-white hover:bg-[#CBF36A] text-[#000B7F] hover:text-[#143D2D] rounded-tr-[24px] px-6 py-3.5 min-h-[48px] font-semibold text-[13px] transition-colors inline-flex items-center gap-2">
                                 <span>Ajukan Bukti Misi</span>
-                                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+                                <span class="material-symbols-outlined text-[16px] transition-transform duration-200 group-hover/btn:translate-x-1" aria-hidden="true">arrow_forward</span>
                             </a>
                         </div>
                     </article>
@@ -273,104 +542,69 @@
             </div>
         </section>
 
-        <section id="modul-kelompok" class="py-10 sm:py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <div class="lg:col-span-5 lg:sticky lg:top-28 space-y-4">
-                <p class="text-[13px] font-semibold text-[#0047BB]">Arsitektur Modul Kelompok 5</p>
-                <h2 class="font-display-editorial font-medium text-[30px] sm:text-[38px] leading-[1.28] text-[#000B7F]">
-                    Enam modul terhubung dari pengajuan hingga portofolio resmi
-                </h2>
-                <p class="text-[15px] text-[#1E293B] leading-relaxed">
-                    Setiap anggota Kelompok 5 S1 Teknologi Informasi mengelola satu modul inti yang saling terintegrasi pada basis data yang sama.
-                </p>
-                <div class="pt-2">
-                    <a href="{{ route('login') }}" class="px-6 py-3 min-h-[48px] rounded-[50px] bg-[#000B7F] hover:bg-[#0047BB] text-white font-semibold text-[14px] transition-colors inline-flex items-center gap-2">
-                        <span>Masuk untuk Menguji Modul</span>
-                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">login</span>
-                    </a>
+        <section id="modul-kelompok" class="cq-reveal py-10 sm:py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div class="lg:col-span-5 lg:sticky lg:top-28 space-y-5">
+                <div class="group relative rounded-[28px] overflow-hidden border border-[#C2CDFF] bg-[#000B7F] aspect-[16/10]">
+                    <img
+                        src="{{ asset('images/landing/showcase-collaboration.jpg') }}"
+                        alt="Tim mahasiswa Telkom University berdiskusi mengerjakan proyek bersama di ruang kolaborasi"
+                        width="1408"
+                        height="768"
+                        loading="lazy"
+                        class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                    >
+                    <div class="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#000B7F]/85 to-transparent flex items-end p-4">
+                        <span class="px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-white text-[12px] font-semibold">
+                            Kolaborasi Lintas Fakultas
+                        </span>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <p class="text-[13px] font-semibold text-[#0047BB]">Ekosistem Terintegrasi</p>
+                    <h2 class="font-display-editorial font-medium text-[28px] sm:text-[34px] leading-[1.26] text-[#000B7F]">
+                        Enam modul terhubung dari pengajuan hingga portofolio resmi
+                    </h2>
+                    <p class="text-[15px] text-[#1E293B] leading-relaxed">
+                        Setiap modul saling tersinkronisasi pada satu basis data agar progres kegiatan langsung tercatat ke portofolio.
+                    </p>
+                    <div class="pt-2">
+                        <a href="{{ route('login') }}" class="cq-btn-lift group px-6 py-3 min-h-[48px] rounded-[50px] bg-[#000B7F] hover:bg-[#0047BB] text-white font-semibold text-[14px] inline-flex items-center gap-2">
+                            <span>Masuk untuk Menguji Modul</span>
+                            <span class="material-symbols-outlined text-[18px] transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true">login</span>
+                        </a>
+                    </div>
                 </div>
             </div>
 
             <div class="lg:col-span-7 flex flex-col gap-3.5">
                 @php
                     $epics = [
-                        ['num' => 'Epic 1', 'title' => 'Pengajuan & Validasi Bukti Misi', 'pic' => 'Nayla Assyifa (103032400078)', 'route' => route('submissions.index'), 'cta' => 'Buka Form Pengajuan', 'accent' => 'bg-[#EEF5FF] text-[#000B7F]'],
-                        ['num' => 'Epic 2', 'title' => 'Dashboard Gamifikasi, XP & Leveling', 'pic' => 'Nathasya Yuan Maharani (103032400001)', 'route' => route('dashboard'), 'cta' => 'Buka Dashboard', 'accent' => 'bg-[#CBF36A] text-[#143D2D]'],
-                        ['num' => 'Epic 3', 'title' => 'Papan Peringkat & Klasemen Fakultas', 'pic' => 'Nur Syadira (103032400123)', 'route' => route('leaderboard'), 'cta' => 'Buka Leaderboard', 'accent' => 'bg-[#D6DDFB] text-[#000B7F]'],
-                        ['num' => 'Epic 4', 'title' => 'Katalog Misi & Eksplorasi Kampus', 'pic' => 'Naira Cahaya P. D. Sinaga (103032400100)', 'route' => route('missions.index'), 'cta' => 'Buka Katalog Misi', 'accent' => 'bg-[#FFF0D9] text-[#5C3400]'],
-                        ['num' => 'Epic 5', 'title' => 'Manajemen Skuad & Kolaborasi Tim', 'pic' => 'Anggita Cahyati Hidayat (103032400041)', 'route' => route('teams.index'), 'cta' => 'Buka Modul Tim', 'accent' => 'bg-[#EEF5FF] text-[#000B7F]'],
-                        ['num' => 'Epic 6', 'title' => 'Portofolio Digital Prestasi & Cetak PDF', 'pic' => 'Fathurrahman Alfarizi (103032400035)', 'route' => route('portfolio.index'), 'cta' => 'Buka Portofolio', 'accent' => 'bg-[#CBF36A] text-[#143D2D]'],
+                        ['num' => 'Modul 1', 'title' => 'Pengajuan & Validasi Bukti Misi', 'route' => route('submissions.index'), 'cta' => 'Buka Form Pengajuan', 'accent' => 'bg-[#EEF5FF] text-[#000B7F]'],
+                        ['num' => 'Modul 2', 'title' => 'Dashboard Gamifikasi, XP & Leveling', 'route' => route('dashboard'), 'cta' => 'Buka Dashboard', 'accent' => 'bg-[#CBF36A] text-[#143D2D]'],
+                        ['num' => 'Modul 3', 'title' => 'Papan Peringkat & Klasemen Fakultas', 'route' => route('leaderboard'), 'cta' => 'Buka Leaderboard', 'accent' => 'bg-[#D6DDFB] text-[#000B7F]'],
+                        ['num' => 'Modul 4', 'title' => 'Katalog Misi & Eksplorasi Kampus', 'route' => route('missions.index'), 'cta' => 'Buka Katalog Misi', 'accent' => 'bg-[#FFF0D9] text-[#5C3400]'],
+                        ['num' => 'Modul 5', 'title' => 'Manajemen Skuad & Kolaborasi Tim', 'route' => route('teams.index'), 'cta' => 'Buka Modul Tim', 'accent' => 'bg-[#EEF5FF] text-[#000B7F]'],
+                        ['num' => 'Modul 6', 'title' => 'Portofolio Digital Prestasi & Cetak PDF', 'route' => route('portfolio.index'), 'cta' => 'Buka Portofolio', 'accent' => 'bg-[#CBF36A] text-[#143D2D]'],
                     ];
                 @endphp
 
                 @foreach($epics as $epic)
-                    <a href="{{ $epic['route'] }}" class="group rounded-[26px] bg-white border border-[#C2CDFF] hover:border-[#0047BB] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors">
-                        <div class="space-y-1">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <span class="px-3 py-0.5 rounded-full text-[11px] font-bold {{ $epic['accent'] }}">
-                                    {{ $epic['num'] }}
-                                </span>
-                                <span class="text-[12px] font-medium text-[#334155]">
-                                    PIC: {{ $epic['pic'] }}
-                                </span>
-                            </div>
+                    <a href="{{ $epic['route'] }}" class="cq-card-lift group rounded-[26px] bg-white border border-[#C2CDFF] hover:border-[#0047BB] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="space-y-1.5">
+                            <span class="inline-block px-3 py-0.5 rounded-full text-[11px] font-bold {{ $epic['accent'] }}">
+                                {{ $epic['num'] }}
+                            </span>
                             <h3 class="font-display-editorial font-semibold text-[19px] text-[#000B7F] group-hover:text-[#0047BB] transition-colors">
                                 {{ $epic['title'] }}
                             </h3>
                         </div>
                         <span class="px-4 py-2.5 min-h-[44px] rounded-[50px] bg-[#FBFBFA] border border-[#C2CDFF] group-hover:bg-[#0096FF] group-hover:border-[#0096FF] text-[#000B7F] group-hover:text-[#091128] font-semibold text-[13px] transition-colors inline-flex items-center justify-center gap-1.5 shrink-0 self-start sm:self-center">
                             <span>{{ $epic['cta'] }}</span>
-                            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+                            <span class="material-symbols-outlined text-[16px] transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true">arrow_forward</span>
                         </span>
                     </a>
                 @endforeach
-            </div>
-        </section>
-
-        <section id="klasemen-mahasiswa" class="rounded-[36px] bg-[#EDF0FD] p-7 sm:p-11">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-7">
-                <div>
-                    <p class="text-[13px] font-semibold text-[#0047BB]">Peringkat Mahasiswa Aktif</p>
-                    <h2 class="font-display-editorial font-medium text-[26px] sm:text-[32px] text-[#000B7F] mt-1">
-                        Tiga peraih XP tertinggi semester ini
-                    </h2>
-                </div>
-                <a href="{{ route('leaderboard') }}" class="px-5 py-2.5 min-h-[44px] rounded-[50px] border-[1.5px] border-[#0057D9] text-[#000B7F] hover:bg-white font-semibold text-[13px] transition-colors inline-flex items-center justify-center self-start sm:self-auto">
-                    Buka Klasemen Lengkap
-                </a>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                @forelse(($topStudents ?? collect()) as $idx => $stu)
-                    @php
-                        $sInit = collect(explode(' ', $stu->name))->map(fn($w) => strtoupper(substr($w, 0, 1)))->take(2)->implode('');
-                    @endphp
-                    <div class="rounded-[24px] bg-white border border-[#C2CDFF] p-5 flex flex-col justify-between gap-4">
-                        <div class="flex items-center justify-between">
-                            <span class="px-3 py-1 rounded-full {{ $idx === 0 ? 'bg-[#CBF36A] text-[#143D2D]' : 'bg-[#EEF5FF] text-[#000B7F]' }} text-[12px] font-bold">
-                                Peringkat #{{ $idx + 1 }}
-                            </span>
-                            <span class="font-display-editorial font-bold text-[16px] text-[#0047BB]">
-                                {{ number_format($stu->xp) }} XP
-                            </span>
-                        </div>
-                        <div class="flex items-center gap-3">
-                            <div class="w-11 h-11 rounded-full bg-[#000B7F] text-white font-bold text-[14px] flex items-center justify-center shrink-0" aria-hidden="true">
-                                {{ $sInit }}
-                            </div>
-                            <div class="min-w-0">
-                                <h3 class="font-display-editorial font-semibold text-[16px] text-[#000B7F] truncate">{{ $stu->name }}</h3>
-                                <p class="text-[12px] text-[#334155] truncate">NIM {{ $stu->nim }} • Level {{ $stu->level }}</p>
-                            </div>
-                        </div>
-                        <a href="{{ route('portfolio.index', ['nim' => $stu->nim]) }}" class="w-full py-2.5 px-4 min-h-[44px] rounded-[50px] bg-[#EEF5FF] hover:bg-[#0096FF] text-[#000B7F] hover:text-[#091128] font-semibold text-[13px] transition-colors inline-flex items-center justify-center">
-                            Buka Portofolio {{ explode(' ', $stu->name)[0] }}
-                        </a>
-                    </div>
-                @empty
-                    <div class="col-span-full p-6 text-center text-[#334155] text-[14px]">
-                        Belum ada data peringkat mahasiswa.
-                    </div>
-                @endforelse
             </div>
         </section>
     </main>
@@ -390,17 +624,21 @@
                     </p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2.5">
-                    <a href="https://github.com/zhaturra1/campusquest" target="_blank" rel="noopener noreferrer" aria-label="GitHub CampusQuest" class="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white inline-flex items-center justify-center transition-colors">
+                    <a href="https://github.com/zhaturra1/campusquest" target="_blank" rel="noopener noreferrer" aria-label="GitHub CampusQuest" class="cq-btn-lift w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white inline-flex items-center justify-center">
                         <i class="fa-brands fa-github text-[18px]" aria-hidden="true"></i>
                     </a>
-                    <a href="https://www.instagram.com/telkomuniversity" target="_blank" rel="noopener noreferrer" aria-label="Instagram Telkom University" class="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white inline-flex items-center justify-center transition-colors">
+                    <a href="https://www.instagram.com/telkomuniversity" target="_blank" rel="noopener noreferrer" aria-label="Instagram Telkom University" class="cq-btn-lift w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white inline-flex items-center justify-center">
                         <i class="fa-brands fa-instagram text-[18px]" aria-hidden="true"></i>
                     </a>
-                    <a href="https://www.linkedin.com/school/telkom-university" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn Telkom University" class="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white inline-flex items-center justify-center transition-colors">
+                    <a href="https://www.linkedin.com/school/telkom-university" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn Telkom University" class="cq-btn-lift w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white inline-flex items-center justify-center">
                         <i class="fa-brands fa-linkedin text-[18px]" aria-hidden="true"></i>
                     </a>
-                    <a href="{{ route('login') }}" class="px-6 py-3 min-h-[48px] rounded-[50px] bg-[#CBF36A] hover:bg-[#d7f788] text-[#143D2D] font-semibold text-[14px] transition-colors inline-flex items-center justify-center">
-                        Masuk Portal Mahasiswa
+                    <a href="{{ route('login') }}" class="cq-btn-primary group px-6 py-3 min-h-[48px] rounded-[50px] bg-[#CBF36A] hover:bg-[#d7f788] text-[#143D2D] font-semibold text-[14px] inline-flex items-center justify-center gap-2">
+                        <span class="cq-roll-wrap">
+                            <span class="cq-roll-line cq-roll-line--top">Masuk Portal Mahasiswa</span>
+                            <span class="cq-roll-line cq-roll-line--bottom" aria-hidden="true">Masuk Portal Mahasiswa</span>
+                        </span>
+                        <span class="material-symbols-outlined text-[17px] transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">arrow_forward</span>
                     </a>
                 </div>
             </div>
@@ -444,6 +682,43 @@
                 closeLandingMenu();
             }
         });
+
+        // Smart floating header auto-hide on scroll down, reveal on scroll up
+        (function () {
+            const header = document.getElementById('landingHeader');
+            if (!header || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            let lastY = window.scrollY;
+            window.addEventListener('scroll', () => {
+                const y = window.scrollY;
+                const drawer = document.getElementById('landingMobileDrawer');
+                const drawerOpen = drawer && !drawer.classList.contains('hidden');
+                if (!drawerOpen && y > 260 && y > lastY + 6) {
+                    header.classList.add('is-hidden');
+                } else if (y < lastY - 4 || y <= 120) {
+                    header.classList.remove('is-hidden');
+                }
+                lastY = y;
+            }, { passive: true });
+        })();
+
+        // Subtle scroll-reveal for landing sections
+        (function () {
+            const targets = document.querySelectorAll('.cq-reveal');
+            if (!targets.length) return;
+            if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                targets.forEach((el) => el.classList.add('is-visible'));
+                return;
+            }
+            const observer = new IntersectionObserver((entries, obs) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        obs.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.12 });
+            targets.forEach((el) => observer.observe(el));
+        })();
     </script>
 </body>
 </html>

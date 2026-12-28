@@ -82,9 +82,9 @@
                 <div class="px-5 pb-5 pt-1 flex items-center gap-2.5">
                     <a href="{{ $registerHref }}"
                        @if($mission->isExternalRegistration()) target="_blank" rel="noopener noreferrer" @endif
-                       class="flex-1 py-2.5 px-4 min-h-[44px] rounded-full bg-secondary-container hover:bg-[#38AEFF] text-[#091128] font-label-md text-label-md font-semibold transition-colors inline-flex items-center justify-center gap-1.5">
+                       class="group flex-1 py-2.5 px-4 min-h-[44px] rounded-full bg-secondary-container hover:bg-[#38AEFF] text-[#091128] font-label-md text-label-md font-semibold transition-colors inline-flex items-center justify-center gap-1.5">
                         <span>Ikuti Kegiatan</span>
-                        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_outward</span>
+                        <span class="material-symbols-outlined text-[16px] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true">arrow_outward</span>
                     </a>
                     <a href="{{ route('submissions.index', ['mission_id' => $mission->id]) }}"
                        class="px-4 py-2.5 min-h-[44px] rounded-full border border-border-subtle hover:bg-pastel-lavender-start text-text-primary font-label-md text-label-md transition-colors shrink-0 inline-flex items-center justify-center">

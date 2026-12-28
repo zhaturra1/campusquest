@@ -29,6 +29,12 @@ class CampusQuestUiHighFixesTest extends TestCase
             $res->assertSee('css/tailwind.css');
         }
 
+        // Landing page must not expose student NIMs or public ranking PII
+        $this->get('/')
+            ->assertDontSee('103032400001')
+            ->assertDontSee('103032400035')
+            ->assertDontSee('klasemen-mahasiswa');
+
         // Internal pages redirect guests to /login
         $this->get('/dashboard')->assertRedirect('/login');
         $this->get('/admin/submissions')->assertRedirect('/login');
