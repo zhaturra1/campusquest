@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Mission;
+use App\Models\MissionRegistration;
 use Illuminate\Http\Request;
 
 /**
@@ -14,8 +15,11 @@ class MissionController extends Controller
     public function index()
     {
         $missions = Mission::where('is_active', true)->orderByDesc('xp_reward')->get();
+        $registeredIds = auth()->id()
+            ? MissionRegistration::where('user_id', auth()->id())->pluck('mission_id')->all()
+            : [];
 
-        return view('missions.index', compact('missions'));
+        return view('missions.index', compact('missions', 'registeredIds'));
     }
 
     public function register(Mission $mission)
@@ -31,12 +35,12 @@ class MissionController extends Controller
             'participant_email' => 'required|email|max:150',
         ]);
 
-        // shortcut: joined missions stored in session, upgrade to mission_registrations table when auth persistence is needed
-        $registeredIds = array_values(array_unique(array_merge(
-            $request->session()->get('registered_mission_ids', []),
-            [$mission->id]
-        )));
-        $request->session()->put('registered_mission_ids', $registeredIds);
+        if (auth()->id()) {
+            MissionRegistration::firstOrCreate(
+                ['user_id' => auth()->id(), 'mission_id' => $mission->id],
+                ['registered_at' => now()]
+            );
+        }
 
         return redirect()->route('missions.register', $mission)
             ->with('registered', "Pendaftaran {$validated['participant_name']} (NIM {$validated['participant_nim']}) telah diteruskan ke mitra {$mission->resolvedPartnerName()}.");

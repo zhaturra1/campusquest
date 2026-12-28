@@ -37,7 +37,7 @@
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <form action="{{ route('submissions.store') }}" method="POST" id="submissionMainForm" class="lg:col-span-7 bg-surface-card p-6 sm:p-7 rounded-[24px] border border-border-subtle flex flex-col gap-5">
+        <form action="{{ route('submissions.store') }}" method="POST" enctype="multipart/form-data" id="submissionMainForm" class="lg:col-span-7 bg-surface-card p-6 sm:p-7 rounded-[24px] border border-border-subtle flex flex-col gap-5">
             @csrf
 
             @if($activeMission)
@@ -125,14 +125,8 @@
                 </div>
 
                 <div class="flex flex-col gap-1.5">
-                    <label class="font-label-md text-label-md text-text-primary font-semibold" for="select-student">Mahasiswa <span class="text-error">*</span></label>
-                    <select name="user_id" id="select-student" class="w-full px-4 py-3 rounded-xl bg-surface-container-low border border-transparent focus:border-[#0047BB] font-body-md text-body-md text-text-primary focus:bg-surface-card focus:ring-2 focus:ring-primary/25 transition-all cursor-pointer" required>
-                        @foreach($students as $stu)
-                            <option value="{{ $stu->id }}" {{ (auth()->id() ? $stu->id === auth()->id() : $stu->nim === '103032400078') ? 'selected' : '' }}>
-                                {{ $stu->name }} ({{ $stu->nim }})
-                            </option>
-                        @endforeach
-                    </select>
+                    <label class="font-label-md text-label-md text-text-primary font-semibold" for="activityDateInput">Tanggal Pelaksanaan <span class="text-error">*</span></label>
+                    <input id="activityDateInput" name="activity_date" type="date" required value="{{ old('activity_date', now()->toDateString()) }}" class="w-full px-4 py-3 rounded-xl bg-surface-container-low border border-transparent focus:border-[#0047BB] font-body-md text-body-md text-text-primary focus:bg-surface-card focus:ring-2 focus:ring-primary/25 transition-all"/>
                 </div>
             </div>
 
@@ -153,7 +147,7 @@
             </div>
 
             <div class="flex flex-col gap-2.5">
-                <label class="font-label-md text-label-md text-text-primary font-semibold" for="proofFileNameInput">Bukti Kegiatan <span class="text-error">*</span></label>
+                <label class="font-label-md text-label-md text-text-primary font-semibold" for="fileUploadInput">Bukti Kegiatan <span class="text-error">*</span></label>
                 <label for="fileUploadInput" class="group rounded-2xl bg-[#EDF0FD]/75 hover:bg-[#EDF0FD] px-5 py-4 flex items-center gap-4 cursor-pointer border border-dashed border-[#C2CDFF] transition-colors">
                     <div class="w-11 h-11 rounded-xl bg-[#0047BB] text-white flex items-center justify-center shrink-0">
                         <span class="material-symbols-outlined text-[22px]" aria-hidden="true">cloud_upload</span>
@@ -162,15 +156,8 @@
                         <p class="font-label-md text-label-md text-[#000B7F] font-semibold truncate" id="fileDropLabel">Pilih file sertifikat, SK, atau dokumentasi</p>
                         <p class="font-body-sm text-body-sm text-text-muted">PDF, JPG, atau PNG (maks. 5 MB)</p>
                     </div>
-                    <input id="fileUploadInput" accept=".pdf,.png,.jpg,.jpeg" class="sr-only" type="file" onchange="handleFileSelected(this)"/>
+                    <input id="fileUploadInput" name="proof_file" accept=".pdf,.png,.jpg,.jpeg" class="sr-only" type="file" required onchange="handleFileSelected(this)"/>
                 </label>
-                <input
-                    id="proofFileNameInput"
-                    name="proof_file_name"
-                    required
-                    placeholder="Nama file bukti (contoh: Sertifikat_Hackathon_2026.pdf)"
-                    class="w-full px-4 py-3 rounded-xl bg-surface-container-low border border-transparent focus:border-[#0047BB] font-body-md text-body-md text-text-primary placeholder:text-text-muted focus:bg-surface-card focus:ring-2 focus:ring-primary/25 transition-all"
-                    type="text"/>
             </div>
 
             <div class="flex flex-col gap-1.5">
@@ -208,8 +195,11 @@
                         <div class="min-w-0 flex-1">
                             <p class="font-label-md text-label-md text-text-primary font-semibold truncate">{{ $sub->mission->title ?? 'Misi Kampus' }}</p>
                             <p class="font-body-sm text-body-sm text-text-muted truncate mt-0.5">
-                                {{ $sub->user->name ?? 'Mahasiswa' }} &bull; {{ $sub->proof_file }}
+                                {{ $sub->participation_role ?? 'Peserta' }} &bull; {{ basename((string) $sub->proof_file) }}
                             </p>
+                            @if($sub->status === 'Ditolak' && $sub->admin_notes)
+                                <p class="font-body-sm text-[11.5px] text-[#93000A] mt-1">Alasan: {{ $sub->admin_notes }}</p>
+                            @endif
                         </div>
                         <div class="flex flex-col items-end gap-1 shrink-0">
                             <span class="px-2.5 py-0.5 rounded-full font-label-sm text-label-sm font-semibold {{ $sub->status === 'Disetujui' ? 'bg-[#CBF36A] text-[#143D2D]' : ($sub->status === 'Ditolak' ? 'bg-error-container text-on-error-container' : 'bg-[#FFF0D9] text-[#5C3400]') }}">
@@ -260,9 +250,8 @@
 
     function handleFileSelected(inputEl) {
         if (inputEl.files && inputEl.files[0]) {
-            const fileName = inputEl.files[0].name;
-            document.getElementById('proofFileNameInput').value = fileName;
-            document.getElementById('fileDropLabel').textContent = fileName;
+            const label = document.getElementById('fileDropLabel');
+            if (label) label.textContent = inputEl.files[0].name;
         }
     }
 

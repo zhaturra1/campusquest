@@ -216,12 +216,18 @@
                                         </div>
 
                                         <div class="flex flex-wrap items-center justify-between gap-space-sm pt-1">
-                                            <div class="flex items-center gap-space-xs min-w-0">
+                                            <div class="flex items-center gap-2 min-w-0 flex-wrap">
                                                 <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-full bg-surface-container-lowest hover:bg-pastel-lavender-start text-on-surface font-body-sm text-body-sm group transition-colors shadow-sm" onclick="loadReviewInspector({{ $sub->id }})">
                                                     <span class="material-symbols-outlined text-[16px] text-error" aria-hidden="true">picture_as_pdf</span>
-                                                    <span class="font-medium truncate max-w-[200px]">{{ $sub->proof_file }}</span>
+                                                    <span class="font-medium truncate max-w-[200px]">{{ basename((string) $sub->proof_file) }}</span>
                                                     <span class="material-symbols-outlined text-[16px] text-badge-violet group-hover:translate-x-0.5 transition-transform" aria-hidden="true">visibility</span>
                                                 </button>
+                                                @if($sub->proofUrl())
+                                                    <a href="{{ $sub->proofUrl() }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-2 min-h-[44px] rounded-full bg-[#EDF0FD] hover:bg-[#C2CDFF] text-[#000B7F] font-label-sm text-[12px] font-semibold transition-colors">
+                                                        <span>Buka File</span>
+                                                        <span class="material-symbols-outlined text-[15px]" aria-hidden="true">open_in_new</span>
+                                                    </a>
+                                                @endif
                                             </div>
                                             <div class="flex items-center gap-2 shrink-0">
                                                 <button type="button" class="inline-flex items-center gap-1 px-4 py-2.5 min-h-[44px] rounded-full bg-badge-emerald text-on-primary font-label-sm text-label-sm font-bold shadow-sm hover:opacity-90 transition-all whitespace-nowrap" onclick="updateSubmissionStatus({{ $sub->id }}, 'Disetujui')" title="Setujui Pengajuan">

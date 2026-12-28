@@ -27,9 +27,11 @@
     @php
         $navStudent = auth()->user() ?? \App\Models\User::where('role', 'mahasiswa')->orderByDesc('xp')->first();
         $navInitials = $navStudent ? collect(explode(' ', $navStudent->name))->filter()->map(fn($w) => strtoupper(substr($w, 0, 1)))->take(2)->implode('') : 'CQ';
-        $navPendingCount = $navStudent
-            ? \App\Models\Submission::where('user_id', $navStudent->id)->where('status', 'Menunggu')->count()
-            : 0;
+        $hasNotifTable = \Illuminate\Support\Facades\Schema::hasTable('notifications');
+        $navNotifications = ($navStudent && $hasNotifTable)
+            ? \App\Models\UserNotification::where('user_id', $navStudent->id)->latest()->take(5)->get()
+            : collect();
+        $navUnreadCount = $navNotifications->where('is_read', false)->count();
     @endphp
 
     <div id="mobileSidebarBackdrop" onclick="closeMobileSidebar()" class="fixed inset-0 bg-black/40 z-40 hidden lg:hidden transition-opacity" aria-hidden="true"></div>
@@ -124,12 +126,35 @@
                         Level {{ $navStudent->level ?? 8 }} • {{ number_format($navStudent->xp ?? 1950) }} XP
                     </span>
                 </a>
-                <a href="{{ route('submissions.index') }}" aria-label="Status Pengajuan & Notifikasi" class="relative min-w-[44px] min-h-[44px] rounded-full bg-surface-sidebar border border-border-subtle hover:bg-pastel-lavender-start flex items-center justify-center text-text-primary transition-colors" title="Lihat Status Pengajuan Misi">
-                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
-                    @if(($navPendingCount ?? 0) > 0)
-                        <span class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-secondary-container ring-2 ring-surface-card" aria-hidden="true"></span>
-                    @endif
-                </a>
+                <div class="relative">
+                    <button type="button" onclick="toggleNotifMenu()" aria-label="Notifikasi ({{ $navUnreadCount }} belum dibaca)" aria-expanded="false" id="notifMenuBtn" class="relative min-w-[44px] min-h-[44px] rounded-full bg-surface-sidebar border border-border-subtle hover:bg-pastel-lavender-start flex items-center justify-center text-text-primary transition-colors">
+                        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+                        @if($navUnreadCount > 0)
+                            <span class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#0047BB] text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-white">{{ $navUnreadCount }}</span>
+                        @endif
+                    </button>
+                    <div id="notifDropdown" class="hidden absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] bg-white border border-border-subtle rounded-2xl shadow-xl p-4 z-50 space-y-3">
+                        <div class="flex items-center justify-between gap-2 pb-2 border-b border-border-subtle">
+                            <span class="font-label-md text-label-md text-[#000B7F] font-bold">Notifikasi</span>
+                            @if($navUnreadCount > 0)
+                                <form action="{{ route('notifications.read') }}" method="POST">
+                                    @csrf
+                                    <button type="submit" class="font-label-sm text-[11px] text-[#0047BB] font-semibold hover:underline">Tandai dibaca</button>
+                                </form>
+                            @endif
+                        </div>
+                        <div class="space-y-2 max-h-64 overflow-y-auto">
+                            @forelse($navNotifications as $notif)
+                                <div class="p-2.5 rounded-xl {{ $notif->is_read ? 'bg-[#FBFBFA]' : 'bg-[#EDF0FD]' }}">
+                                    <p class="font-label-sm text-[12px] text-[#000B7F] font-bold">{{ $notif->title }}</p>
+                                    <p class="font-body-sm text-[11.5px] text-text-muted mt-0.5 leading-snug">{{ $notif->message }}</p>
+                                </div>
+                            @empty
+                                <p class="text-center text-text-muted font-body-sm text-[12px] py-3">Belum ada notifikasi baru.</p>
+                            @endforelse
+                        </div>
+                    </div>
+                </div>
                 <a href="{{ route('portfolio.index') }}" class="flex items-center gap-2.5 pl-2 py-1 pr-2 sm:pr-3 min-h-[44px] rounded-full hover:bg-surface-sidebar/70 transition-colors">
                     <div class="text-right hidden md:block">
                         <p class="font-label-md text-label-md text-text-primary leading-tight">{{ $navStudent->name ?? 'Nathasya Yuan Maharani' }}</p>
@@ -166,9 +191,18 @@
             if (btn) btn.setAttribute('aria-expanded', 'false');
         }
 
+        function toggleNotifMenu() {
+            const menu = document.getElementById('notifDropdown');
+            const btn = document.getElementById('notifMenuBtn');
+            if (!menu || !btn) return;
+            const open = menu.classList.toggle('hidden') === false;
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+
         document.addEventListener('keydown', function(e) {
             if (e.key === 'Escape') {
                 closeMobileSidebar();
+                document.getElementById('notifDropdown')?.classList.add('hidden');
             }
         });
     </script>

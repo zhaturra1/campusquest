@@ -1,11 +1,11 @@
 # CampusQuest: Gamifikasi Pengembangan Diri Mahasiswa
 
-Aplikasi web manajemen keaktifan dan portofolio digital mahasiswa Telkom University berbasis **Laravel 13**, **Blade**, **Tailwind CSS**, dan **SQLite** (kompatibel MySQL). Dikembangkan oleh **Kelompok 5 (S1 Teknologi Informasi)**.
+Aplikasi web manajemen keaktifan dan portofolio digital mahasiswa Telkom University berbasis **Laravel 13**, **Blade**, **Tailwind CSS**, dan **MySQL / MariaDB**. Dikembangkan oleh **Kelompok 5 (S1 Teknologi Informasi)**.
 
 ## Tech Stack
 - **Backend**: Laravel 13 (PHP 8.2+), Eloquent ORM
 - **Frontend**: Laravel Blade, Tailwind CSS v3 (terkompilasi statis di `public/css/tailwind.css`), Vanilla JavaScript
-- **Database**: SQLite (`database/database.sqlite`, dapat beralih ke MySQL melalui `.env`)
+- **Database**: MySQL / MariaDB (`campusquest`)
 
 ## Instalasi Lokal
 ```bash
@@ -20,9 +20,7 @@ composer install
 cp .env.example .env
 php artisan key:generate
 
-# 4. Siapkan database SQLite & jalankan migrasi + data awal
-# Windows PowerShell: New-Item -ItemType File -Force database/database.sqlite
-touch database/database.sqlite
+# 4. Pastikan service MySQL/MariaDB aktif & buat database `campusquest` (via phpMyAdmin / MySQL), lalu jalankan migrasi + data awal
 php artisan migrate:fresh --seed
 
 # 5. Jalankan server lokal

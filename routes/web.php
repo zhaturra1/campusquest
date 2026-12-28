@@ -57,6 +57,13 @@ Route::middleware('auth')->group(function () {
     Route::post('/teams/{team}/members', [TeamController::class, 'addMember'])->name('teams.members.store');
     Route::post('/teams/{team}/respond', [TeamController::class, 'respondInvite'])->name('teams.respond');
     Route::get('/portfolio', [PortfolioController::class, 'index'])->name('portfolio.index');
+    Route::post('/notifications/read', function () {
+        \App\Models\UserNotification::where('user_id', auth()->id())
+            ->where('is_read', false)
+            ->update(['is_read' => true]);
+
+        return back();
+    })->name('notifications.read');
 });
 
 Route::middleware(['auth', EnsureAdmin::class])->group(function () {
