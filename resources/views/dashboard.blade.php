@@ -166,6 +166,16 @@
                             Belum ada data badge.
                         </div>
                     @endforelse
+                    @if($earnedBadges->isNotEmpty())
+                        <div class="pt-3 border-t border-border-subtle space-y-1" style="grid-column: 1 / -1">
+                            <p class="font-label-md text-label-md font-semibold text-[#000B7F]">Tanggal perolehan</p>
+                            @foreach($earnedBadges->sortByDesc('pivot.awarded_at') as $badge)
+                                <p class="font-body-sm text-[12.5px] text-text-muted">
+                                    {{ $badge->icon }} {{ $badge->name }}: {{ \Carbon\Carbon::parse($badge->pivot->awarded_at)->timezone('Asia/Jakarta')->format('d M Y') }}
+                                </p>
+                            @endforeach
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>
