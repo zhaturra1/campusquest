@@ -2,7 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Models\CommunityMessage;
 use App\Models\Mission;
+use App\Models\PortfolioExperience;
+use App\Models\PortfolioStory;
 use App\Models\Submission;
 use App\Models\Team;
 use App\Models\User;
@@ -212,5 +215,96 @@ class CampusQuestUiHighFixesTest extends TestCase
             'xp' => 0,
             'level' => 1,
         ]);
+    }
+
+    public function test_stage3_portfolio_and_community_chat_persist_and_enforce_ownership(): void
+    {
+        Storage::fake('public');
+        $this->seed(DatabaseSeeder::class);
+
+        $owner = User::where('nim', '103032400035')->firstOrFail();
+        $other = User::where('nim', '103032400041')->firstOrFail();
+
+        $this->actingAs($owner);
+
+        // Update portfolio profile + avatar (real 1x1 PNG bytes, no GD extension required)
+        $tinyPng = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
+        $avatar = UploadedFile::fake()->createWithContent('avatar.png', $tinyPng);
+        $this->post('/portfolio/profile', [
+            'headline' => 'Backend Engineer Intern',
+            'bio' => 'Membangun aplikasi Laravel yang bersih.',
+            'skills' => 'Laravel, MySQL, Tailwind',
+            'phone' => '+62 812-0000-1111',
+            'social_link' => 'github.com/fathur',
+            'avatar' => $avatar,
+            'tab' => 'cv',
+        ])->assertRedirect('/portfolio?tab=cv');
+
+        $owner->refresh();
+        $this->assertSame('Backend Engineer Intern', $owner->headline);
+        $this->assertNotNull($owner->avatar_path);
+        Storage::disk('public')->assertExists($owner->avatar_path);
+
+        // Create story + photo & custom experience
+        $storyPhoto = UploadedFile::fake()->createWithContent('demo.png', $tinyPng);
+        $this->post('/portfolio/stories', [
+            'content' => 'Berhasil rilis Backend Tahap 3 CampusQuest.',
+            'photo' => $storyPhoto,
+        ])->assertRedirect('/portfolio?tab=profil');
+
+        $story = PortfolioStory::where('user_id', $owner->id)
+            ->where('content', 'Berhasil rilis Backend Tahap 3 CampusQuest.')
+            ->firstOrFail();
+        Storage::disk('public')->assertExists($story->photo_path);
+
+        $this->post('/portfolio/experiences', [
+            'title' => 'Asisten Praktikum WebPro',
+            'organization' => 'FIF Telkom University',
+            'period' => '2026',
+            'description' => 'Membimbing praktikum Laravel dan MySQL.',
+        ])->assertRedirect('/portfolio?tab=cv');
+
+        $exp = PortfolioExperience::where('user_id', $owner->id)
+            ->where('title', 'Asisten Praktikum WebPro')
+            ->firstOrFail();
+
+        $this->get('/portfolio')->assertOk()
+            ->assertSee('Backend Engineer Intern')
+            ->assertSee('Berhasil rilis Backend Tahap 3 CampusQuest.')
+            ->assertSee('Asisten Praktikum WebPro');
+
+        // Ownership guard: other student cannot delete owner's story or experience
+        $this->actingAs($other);
+        $this->delete("/portfolio/stories/{$story->id}")->assertForbidden();
+        $this->delete("/portfolio/experiences/{$exp->id}")->assertForbidden();
+
+        // Owner can delete their own story and experience
+        $this->actingAs($owner);
+        $this->delete("/portfolio/stories/{$story->id}")->assertRedirect('/portfolio?tab=profil');
+        $this->delete("/portfolio/experiences/{$exp->id}")->assertRedirect('/portfolio?tab=cv');
+        $this->assertDatabaseMissing('portfolio_stories', ['id' => $story->id]);
+        $this->assertDatabaseMissing('portfolio_experiences', ['id' => $exp->id]);
+
+        // Community chat: post message, reply, and like
+        $this->post('/teams/messages', [
+            'tag' => 'Proyek & Lomba',
+            'body' => 'Cari 1 UI designer untuk lomba web nasional.',
+        ])->assertRedirect('/teams?tab=komunitas');
+
+        $msg = CommunityMessage::where('body', 'Cari 1 UI designer untuk lomba web nasional.')->firstOrFail();
+
+        $this->post('/teams/messages', [
+            'parent_id' => $msg->id,
+            'body' => 'Saya siap gabung di Figma dan Tailwind!',
+        ])->assertRedirect('/teams?tab=komunitas');
+
+        $this->assertDatabaseHas('community_messages', [
+            'parent_id' => $msg->id,
+            'body' => 'Saya siap gabung di Figma dan Tailwind!',
+        ]);
+
+        $this->post("/teams/messages/{$msg->id}/like")->assertRedirect('/teams?tab=komunitas');
+        $msg->refresh();
+        $this->assertSame(1, $msg->likes_count);
     }
 }

@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['nim', 'name', 'email', 'faculty', 'role', 'xp', 'level', 'password'])]
+#[Fillable(['nim', 'name', 'email', 'faculty', 'headline', 'bio', 'skills', 'phone', 'social_link', 'avatar_path', 'role', 'xp', 'level', 'password'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -44,5 +44,15 @@ class User extends Authenticatable
     public function teams(): BelongsToMany
     {
         return $this->belongsToMany(Team::class, 'team_members')->withPivot('role_in_team');
+    }
+
+    public function portfolioStories(): HasMany
+    {
+        return $this->hasMany(PortfolioStory::class)->latest();
+    }
+
+    public function portfolioExperiences(): HasMany
+    {
+        return $this->hasMany(PortfolioExperience::class)->latest();
     }
 }

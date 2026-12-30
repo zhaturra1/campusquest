@@ -3,7 +3,9 @@
 namespace Database\Seeders;
 
 use App\Models\Badge;
+use App\Models\CommunityMessage;
 use App\Models\Mission;
+use App\Models\PortfolioStory;
 use App\Models\Submission;
 use App\Models\Team;
 use App\Models\User;
@@ -220,5 +222,38 @@ class DatabaseSeeder extends Seeder
         $team2->members()->attach($createdUsers[5]->id, ['role_in_team' => 'Ketua']);
         $team2->members()->attach($createdUsers[3]->id, ['role_in_team' => 'Anggota']);
         $team2->members()->attach($createdUsers[4]->id, ['role_in_team' => 'Anggota']);
+
+        PortfolioStory::create([
+            'user_id' => $createdUsers[1]->id,
+            'content' => 'Baru menyelesaikan proyek kolaborasi aplikasi web kampus bersama tim. Belajar banyak tentang arsitektur Laravel, desain antarmuka yang bersih, dan kerja sama Git.',
+        ]);
+
+        $msg1 = CommunityMessage::create([
+            'user_id' => $createdUsers[1]->id,
+            'tag' => 'Proyek & Lomba',
+            'body' => 'Tim kami sedang mencari 1 Software Engineer (Laravel) untuk Hackathon Inovasi Kampus. Ada yang berminat?',
+            'likes_count' => 3,
+        ]);
+
+        CommunityMessage::create([
+            'user_id' => $createdUsers[4]->id,
+            'parent_id' => $msg1->id,
+            'tag' => 'Proyek & Lomba',
+            'body' => 'Boleh banget, saya bisa bantu di bagian frontend & Blade!',
+        ]);
+
+        CommunityMessage::create([
+            'user_id' => $createdUsers[5]->id,
+            'tag' => 'Olahraga',
+            'body' => 'Buka slot 2 orang untuk tim futsal antar-fakultas Sabtu sore (utamakan kiper atau flank). Undang @syadira ya!',
+            'likes_count' => 5,
+        ]);
+
+        CommunityMessage::create([
+            'user_id' => $createdUsers[0]->id,
+            'tag' => 'E-Sport',
+            'body' => 'Cari 1 Roamer atau Jungler untuk turnamen kampus akhir bulan ini. Santai tapi tetap komitmen latihan.',
+            'likes_count' => 2,
+        ]);
     }
 }

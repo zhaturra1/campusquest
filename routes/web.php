@@ -56,7 +56,14 @@ Route::middleware('auth')->group(function () {
     Route::post('/teams', [TeamController::class, 'store'])->name('teams.store');
     Route::post('/teams/{team}/members', [TeamController::class, 'addMember'])->name('teams.members.store');
     Route::post('/teams/{team}/respond', [TeamController::class, 'respondInvite'])->name('teams.respond');
+    Route::post('/teams/messages', [TeamController::class, 'storeMessage'])->name('teams.messages.store');
+    Route::post('/teams/messages/{message}/like', [TeamController::class, 'likeMessage'])->name('teams.messages.like');
     Route::get('/portfolio', [PortfolioController::class, 'index'])->name('portfolio.index');
+    Route::post('/portfolio/profile', [PortfolioController::class, 'updateProfile'])->name('portfolio.profile.update');
+    Route::post('/portfolio/stories', [PortfolioController::class, 'storeStory'])->name('portfolio.stories.store');
+    Route::delete('/portfolio/stories/{story}', [PortfolioController::class, 'destroyStory'])->name('portfolio.stories.destroy');
+    Route::post('/portfolio/experiences', [PortfolioController::class, 'storeExperience'])->name('portfolio.experiences.store');
+    Route::delete('/portfolio/experiences/{experience}', [PortfolioController::class, 'destroyExperience'])->name('portfolio.experiences.destroy');
     Route::post('/notifications/read', function () {
         \App\Models\UserNotification::where('user_id', auth()->id())
             ->where('is_read', false)

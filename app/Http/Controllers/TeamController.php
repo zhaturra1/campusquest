@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CommunityMessage;
 use App\Models\Team;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -31,7 +32,21 @@ class TeamController extends Controller
             ? $teams->filter(fn ($t) => ! $t->members->contains('id', $currentPic->id) && ! in_array($t->id, $declinedIds, true))->values()
             : collect();
 
-        return view('teams.index', compact('teams', 'primaryTeam', 'students', 'availableStudents', 'pendingInvites', 'currentPic'));
+        $communityMessages = CommunityMessage::with(['user', 'replies.user'])
+            ->whereNull('parent_id')
+            ->latest()
+            ->take(40)
+            ->get();
+
+        return view('teams.index', compact(
+            'teams',
+            'primaryTeam',
+            'students',
+            'availableStudents',
+            'pendingInvites',
+            'currentPic',
+            'communityMessages'
+        ));
     }
 
     public function store(Request $request)
@@ -120,5 +135,35 @@ class TeamController extends Controller
 
         return redirect()->route('teams.index')
             ->with('success', "Undangan {$team->name} ditolak.");
+    }
+
+    public function storeMessage(Request $request)
+    {
+        $validated = $request->validate([
+            'tag' => 'nullable|in:Proyek & Lomba,Olahraga,E-Sport,Organisasi,Siap Gabung',
+            'body' => 'required|string|max:600',
+            'parent_id' => 'nullable|exists:community_messages,id',
+        ]);
+
+        $parent = ! empty($validated['parent_id'])
+            ? CommunityMessage::find($validated['parent_id'])
+            : null;
+
+        CommunityMessage::create([
+            'user_id' => $request->user()->id,
+            'parent_id' => $parent?->id,
+            'tag' => $parent?->tag ?? ($validated['tag'] ?? 'Proyek & Lomba'),
+            'body' => trim($validated['body']),
+        ]);
+
+        return redirect()->route('teams.index', ['tab' => 'komunitas'])
+            ->with('success', $parent ? 'Balasan berhasil dikirim.' : 'Pesan komunitas berhasil dikirim.');
+    }
+
+    public function likeMessage(CommunityMessage $message)
+    {
+        $message->increment('likes_count');
+
+        return redirect()->route('teams.index', ['tab' => 'komunitas']);
     }
 }

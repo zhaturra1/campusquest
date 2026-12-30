@@ -8,7 +8,16 @@
     $initials = fn (string $name) => collect(explode(' ', $name))->filter()->map(fn ($w) => strtoupper(substr($w, 0, 1)))->take(2)->implode('');
     $activeTeam = $primaryTeam ?? $teams->first();
     $currentHandle = $currentPic ? $toHandle($currentPic) : '@anggita';
-    $initialTab = (request()->has('team_id') || session('success') || $errors->any()) ? 'tim' : 'komunitas';
+    $initialTab = request()->query('tab') === 'komunitas'
+        ? 'komunitas'
+        : ((request()->has('team_id') || session('success') || $errors->any()) ? 'tim' : 'komunitas');
+    $tagBadgeClass = fn (string $tag) => match ($tag) {
+        'Proyek & Lomba' => 'bg-[#0096FF]/15 text-[#0047BB]',
+        'Olahraga' => 'bg-[#FFF0D9] text-[#5C3400]',
+        'E-Sport' => 'bg-[#000B7F] text-[#CBF36A]',
+        'Organisasi' => 'bg-[#EDF0FD] text-[#000B7F]',
+        default => 'bg-[#CBF36A] text-[#143D2D]',
+    };
 @endphp
 
 <div class="flex flex-col w-full pb-12 gap-6">
@@ -90,12 +99,75 @@
                 </div>
             </div>
 
-            <div id="communityChatMessages" class="p-5 sm:p-6 space-y-3.5 max-h-[440px] overflow-y-auto bg-[#FBFBFA]"></div>
+            <div id="communityChatMessages" class="p-5 sm:p-6 space-y-3.5 max-h-[440px] overflow-y-auto bg-[#FBFBFA]">
+                @forelse(($communityMessages ?? collect()) as $msg)
+                    @php
+                        $msgHandle = $msg->user ? $toHandle($msg->user) : '@mahasiswa';
+                        $msgInit = strtoupper(substr(ltrim($msgHandle, '@'), 0, 2));
+                    @endphp
+                    <div class="chat-msg-item bg-white border border-border-subtle rounded-2xl p-4 space-y-2.5 transition-colors hover:border-[#C2CDFF]" data-tag="{{ $msg->tag }}">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="w-8 h-8 rounded-full bg-[#000B7F] text-[#CBF36A] text-[11px] font-bold flex items-center justify-center shrink-0">{{ $msgInit }}</span>
+                                <span class="font-label-md text-label-md text-[#000B7F] font-bold truncate">{{ $msgHandle }}</span>
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold shrink-0 {{ $tagBadgeClass($msg->tag) }}">{{ $msg->tag }}</span>
+                            </div>
+                            <span class="text-[11px] text-text-muted shrink-0">{{ $msg->created_at?->format('d M, H:i') }}</span>
+                        </div>
 
-            <form id="communityChatForm" class="p-4 sm:p-5 bg-surface-card border-t border-border-subtle flex flex-col gap-2.5">
+                        <p class="font-body-sm text-[13.5px] text-text-primary leading-relaxed">{{ $msg->body }}</p>
+
+                        @if($msg->replies->isNotEmpty())
+                            <div class="mt-2 pl-3 border-l-2 border-[#C2CDFF] space-y-1.5">
+                                @foreach($msg->replies as $reply)
+                                    @php $replyHandle = $reply->user ? $toHandle($reply->user) : '@mahasiswa'; @endphp
+                                    <div class="text-[12.5px] leading-snug">
+                                        <strong class="text-[#000B7F]">{{ $replyHandle }}</strong>
+                                        <span class="text-text-primary">{{ $reply->body }}</span>
+                                        <span class="text-[11px] text-text-muted">{{ $reply->created_at?->format('H:i') }}</span>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @endif
+
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                            <div class="flex items-center gap-1.5">
+                                <form action="{{ route('teams.messages.like', $msg) }}" method="POST">
+                                    @csrf
+                                    <button type="submit" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-low hover:bg-[#CBF36A] text-text-muted hover:text-[#143D2D] text-[11px] font-semibold transition-colors">
+                                        <span class="material-symbols-outlined text-[14px]" aria-hidden="true">thumb_up</span>
+                                        <span>{{ $msg->likes_count }}</span>
+                                    </button>
+                                </form>
+                                <button type="button" onclick="toggleReplyForm('reply-form-{{ $msg->id }}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-low hover:bg-[#EDF0FD] text-text-muted hover:text-[#000B7F] text-[11px] font-semibold transition-colors">
+                                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">chat_bubble_outline</span>
+                                    <span>Balas{{ $msg->replies->isNotEmpty() ? ' (' . $msg->replies->count() . ')' : '' }}</span>
+                                </button>
+                            </div>
+                            <button type="button" onclick="quickInvite('{{ $msgHandle }}')" class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#EDF0FD] hover:bg-[#C2CDFF] text-[#000B7F] font-label-sm text-[11px] font-semibold transition-colors">
+                                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">person_add</span>
+                                <span>Undang {{ $msgHandle }}</span>
+                            </button>
+                        </div>
+
+                        <form id="reply-form-{{ $msg->id }}" action="{{ route('teams.messages.store') }}" method="POST" class="hidden mt-2 flex items-center gap-2">
+                            @csrf
+                            <input type="hidden" name="parent_id" value="{{ $msg->id }}"/>
+                            <input type="text" name="body" required maxlength="600" placeholder="Tulis balasan singkat..." class="flex-1 px-3.5 py-1.5 min-h-[38px] rounded-full bg-surface-container-low text-[12.5px] text-text-primary focus:bg-white focus:ring-2 focus:ring-primary/25"/>
+                            <button type="submit" class="px-3.5 py-1.5 min-h-[38px] rounded-full bg-[#000B7F] text-white text-[12px] font-semibold">Kirim</button>
+                        </form>
+                    </div>
+                @empty
+                    <p class="text-center text-text-muted font-body-sm text-body-sm py-8">Belum ada pesan komunitas. Mulai diskusi pertama di bawah!</p>
+                @endforelse
+                <p id="emptyChatFilter" class="hidden text-center text-text-muted font-body-sm text-body-sm py-8">Belum ada pesan di kategori ini.</p>
+            </div>
+
+            <form id="communityChatForm" action="{{ route('teams.messages.store') }}" method="POST" class="p-4 sm:p-5 bg-surface-card border-t border-border-subtle flex flex-col gap-2.5">
+                @csrf
                 <div class="flex flex-wrap items-center gap-2">
                     <label for="chatRoleTag" class="sr-only">Kategori Kegiatan</label>
-                    <select id="chatRoleTag" class="px-3 py-2 rounded-full bg-[#EDF0FD] text-[#000B7F] font-label-sm text-[12px] font-semibold cursor-pointer">
+                    <select id="chatRoleTag" name="tag" class="px-3 py-2 rounded-full bg-[#EDF0FD] text-[#000B7F] font-label-sm text-[12px] font-semibold cursor-pointer">
                         <option value="Proyek & Lomba">Proyek &amp; Lomba</option>
                         <option value="Olahraga">Olahraga</option>
                         <option value="E-Sport">E-Sport</option>
@@ -106,7 +178,7 @@
                 </div>
                 <div class="flex items-center gap-2">
                     <label for="chatMessageInput" class="sr-only">Tulis pesan komunitas</label>
-                    <input id="chatMessageInput" type="text" required placeholder="Misal: Butuh 1 pemain futsal, roamer MLBB, atau developer proyek..." class="flex-1 px-4 py-2.5 min-h-[44px] rounded-full bg-surface-container-low font-body-sm text-body-sm text-text-primary placeholder:text-text-muted focus:bg-surface-card focus:ring-2 focus:ring-primary/25"/>
+                    <input id="chatMessageInput" name="body" type="text" required maxlength="600" placeholder="Misal: Butuh 1 pemain futsal, roamer MLBB, atau developer proyek..." class="flex-1 px-4 py-2.5 min-h-[44px] rounded-full bg-surface-container-low font-body-sm text-body-sm text-text-primary placeholder:text-text-muted focus:bg-surface-card focus:ring-2 focus:ring-primary/25"/>
                     <button type="submit" class="px-5 py-2.5 min-h-[44px] rounded-full bg-[#0047BB] hover:bg-[#000B7F] text-white font-label-md text-label-md font-semibold transition-colors inline-flex items-center gap-1.5 shrink-0">
                         <span>Kirim</span>
                         <span class="material-symbols-outlined text-[16px]" aria-hidden="true">send</span>
@@ -326,212 +398,33 @@
         if (roleIn) setTimeout(() => roleIn.focus(), 100);
     }
 
-    (function () {
-        // shortcut: community chat persisted in localStorage; upgrade to community_messages table in Backend Stage 2
-        const chatKey = 'cq_community_chat_v3';
-        const currentHandle = @json($currentHandle);
-        let activeTag = 'Semua';
-        let openReplyId = null;
+    function toggleReplyForm(id) {
+        const form = document.getElementById(id);
+        if (!form) return;
+        form.classList.toggle('hidden');
+        if (!form.classList.contains('hidden')) form.querySelector('input[name="body"]')?.focus();
+    }
 
-        const seedMessages = [
-            {
-                id: 'm1', handle: '@fathur', tag: 'Proyek & Lomba',
-                text: 'Tim kami sedang mencari 1 Software Engineer (Laravel) untuk Hackathon Inovasi Kampus. Ada yang berminat?',
-                time: '10:15', likes: 3, liked: false,
-                replies: [
-                    { handle: '@naira', text: 'Boleh banget, saya bisa bantu di bagian frontend & Blade!', time: '10:19' }
-                ]
-            },
-            {
-                id: 'm2', handle: '@syadira', tag: 'Olahraga',
-                text: 'Buka slot 2 orang untuk tim futsal antar-fakultas Sabtu sore (utamakan kiper atau flank). Undang @syadira ya!',
-                time: '10:28', likes: 5, liked: false,
-                replies: []
-            },
-            {
-                id: 'm3', handle: '@nathasya', tag: 'E-Sport',
-                text: 'Cari 1 player roamer/support untuk turnamen e-sport kampus minggu depan. Siap latihan bareng malam ini.',
-                time: '11:02', likes: 4, liked: false,
-                replies: [
-                    { handle: '@fathur', text: 'Gass, saya biasa main roamer! Nanti undang ya.', time: '11:08' }
-                ]
-            },
-            {
-                id: 'm4', handle: '@nayla', tag: 'Organisasi',
-                text: 'Siap gabung jadi divisi acara atau dokumentasi untuk kepanitiaan dan kegiatan sosial bulan ini.',
-                time: '11:20', likes: 2, liked: false,
-                replies: []
-            }
-        ];
-
-        function loadMessages() {
-            try {
-                const raw = localStorage.getItem(chatKey);
-                if (raw) return JSON.parse(raw);
-            } catch (_) {}
-            return seedMessages;
-        }
-
-        let messages = loadMessages();
-
-        function saveMessages() {
-            try { localStorage.setItem(chatKey, JSON.stringify(messages)); } catch (_) {}
-        }
-
-        function escapeHtml(str) {
-            return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-        }
-
-        function tagBadgeClass(tag) {
-            if (tag === 'Proyek & Lomba') return 'bg-[#0096FF]/15 text-[#0047BB]';
-            if (tag === 'Olahraga') return 'bg-[#FFF0D9] text-[#5C3400]';
-            if (tag === 'E-Sport') return 'bg-[#000B7F] text-[#CBF36A]';
-            if (tag === 'Organisasi') return 'bg-[#EDF0FD] text-[#000B7F]';
-            return 'bg-[#CBF36A] text-[#143D2D]';
-        }
-
-        function renderChat() {
-            const wrap = document.getElementById('communityChatMessages');
-            if (!wrap) return;
-            const filtered = activeTag === 'Semua' ? messages : messages.filter(m => m.tag === activeTag);
-
-            if (!filtered.length) {
-                wrap.innerHTML = '<p class="text-center text-text-muted font-body-sm text-body-sm py-8">Belum ada pesan di kategori ini. Mulai diskusi pertama di bawah!</p>';
-                return;
-            }
-
-            wrap.innerHTML = filtered.map(m => {
-                const init = escapeHtml(m.handle.replace('@', '').slice(0, 2).toUpperCase());
-                const replies = m.replies || [];
-                const repliesHtml = replies.length
-                    ? '<div class="mt-2.5 pl-3 border-l-2 border-[#C2CDFF] space-y-1.5">'
-                        + replies.map(r =>
-                            '<div class="text-[12.5px] leading-snug">'
-                            + '<strong class="text-[#000B7F]">' + escapeHtml(r.handle) + '</strong> '
-                            + '<span class="text-text-primary">' + escapeHtml(r.text) + '</span> '
-                            + '<span class="text-[11px] text-text-muted">' + escapeHtml(r.time) + '</span>'
-                            + '</div>'
-                        ).join('')
-                        + '</div>'
-                    : '';
-
-                const replyFormHtml = openReplyId === m.id
-                    ? '<form data-reply-form="' + escapeHtml(m.id) + '" class="mt-2.5 flex items-center gap-2">'
-                        + '<input type="text" required placeholder="Tulis balasan singkat..." class="flex-1 px-3.5 py-1.5 min-h-[36px] rounded-full bg-surface-container-low text-[12.5px] text-text-primary focus:bg-white focus:ring-2 focus:ring-primary/25"/>'
-                        + '<button type="submit" class="px-3.5 py-1.5 min-h-[36px] rounded-full bg-[#000B7F] text-white text-[12px] font-semibold">Kirim</button>'
-                        + '</form>'
-                    : '';
-
-                const likeClass = m.liked
-                    ? 'bg-[#CBF36A] text-[#143D2D] font-bold'
-                    : 'bg-surface-container-low text-text-muted hover:bg-[#EDF0FD] hover:text-[#000B7F] font-semibold';
-
-                return '<div class="bg-white border border-border-subtle rounded-2xl p-4 space-y-2.5 transition-colors hover:border-[#C2CDFF]">'
-                    + '<div class="flex items-center justify-between gap-2">'
-                    + '<div class="flex items-center gap-2 min-w-0">'
-                    + '<span class="w-8 h-8 rounded-full bg-[#000B7F] text-[#CBF36A] text-[11px] font-bold flex items-center justify-center shrink-0">' + init + '</span>'
-                    + '<span class="font-label-md text-label-md text-[#000B7F] font-bold truncate">' + escapeHtml(m.handle) + '</span>'
-                    + '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold shrink-0 ' + tagBadgeClass(m.tag) + '">' + escapeHtml(m.tag) + '</span>'
-                    + '</div>'
-                    + '<span class="text-[11px] text-text-muted shrink-0">' + escapeHtml(m.time) + '</span>'
-                    + '</div>'
-                    + '<p class="font-body-sm text-[13.5px] text-text-primary leading-relaxed">' + escapeHtml(m.text) + '</p>'
-                    + repliesHtml
-                    + '<div class="flex flex-wrap items-center justify-between gap-2 pt-1">'
-                    + '<div class="flex items-center gap-1.5">'
-                    + '<button type="button" data-like-id="' + escapeHtml(m.id) + '" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] transition-colors ' + likeClass + '">'
-                    + '<span class="material-symbols-outlined text-[14px]" aria-hidden="true">thumb_up</span>'
-                    + '<span>' + (m.likes || 0) + '</span></button>'
-                    + '<button type="button" data-reply-toggle="' + escapeHtml(m.id) + '" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-low hover:bg-[#EDF0FD] text-text-muted hover:text-[#000B7F] text-[11px] font-semibold transition-colors">'
-                    + '<span class="material-symbols-outlined text-[14px]" aria-hidden="true">chat_bubble_outline</span>'
-                    + '<span>Balas' + (replies.length ? ' (' + replies.length + ')' : '') + '</span></button>'
-                    + (m.handle === currentHandle ? '<button type="button" data-del-id="' + escapeHtml(m.id) + '" class="px-2 py-1 rounded-full text-text-muted hover:text-error text-[11px] font-semibold">Hapus</button>' : '')
-                    + '</div>'
-                    + '<button type="button" onclick="quickInvite(\'' + escapeHtml(m.handle) + '\')" class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#EDF0FD] hover:bg-[#C2CDFF] text-[#000B7F] font-label-sm text-[11px] font-semibold transition-colors">'
-                    + '<span class="material-symbols-outlined text-[14px]" aria-hidden="true">person_add</span>'
-                    + '<span>Undang ' + escapeHtml(m.handle) + '</span></button>'
-                    + '</div>'
-                    + replyFormHtml
-                    + '</div>';
-            }).join('');
-
-            wrap.querySelectorAll('[data-like-id]').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const msg = messages.find(x => x.id === btn.getAttribute('data-like-id'));
-                    if (!msg) return;
-                    msg.liked = !msg.liked;
-                    msg.likes = Math.max(0, (msg.likes || 0) + (msg.liked ? 1 : -1));
-                    saveMessages();
-                    renderChat();
-                });
-            });
-
-            wrap.querySelectorAll('[data-reply-toggle]').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const id = btn.getAttribute('data-reply-toggle');
-                    openReplyId = openReplyId === id ? null : id;
-                    renderChat();
-                });
-            });
-
-            wrap.querySelectorAll('[data-del-id]').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    messages = messages.filter(x => x.id !== btn.getAttribute('data-del-id'));
-                    saveMessages();
-                    renderChat();
-                });
-            });
-
-            wrap.querySelectorAll('[data-reply-form]').forEach(form => {
-                form.addEventListener('submit', e => {
-                    e.preventDefault();
-                    const id = form.getAttribute('data-reply-form');
-                    const text = (form.querySelector('input')?.value || '').trim();
-                    if (!text) return;
-                    const msg = messages.find(x => x.id === id);
-                    if (!msg) return;
-                    const now = new Date();
-                    const time = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
-                    msg.replies = msg.replies || [];
-                    msg.replies.push({ handle: currentHandle, text, time });
-                    openReplyId = null;
-                    saveMessages();
-                    renderChat();
-                });
-            });
-        }
-
-        window.filterChatTag = function (tag, btnEl) {
-            activeTag = tag;
-            document.querySelectorAll('.chat-tag-btn').forEach(b => {
-                b.className = 'chat-tag-btn px-3.5 py-2 min-h-[44px] rounded-full font-label-sm text-[12px] font-semibold shrink-0 bg-[#EDF0FD] text-[#000B7F] hover:bg-[#C2CDFF]';
-                b.setAttribute('aria-selected', 'false');
-            });
-            btnEl.className = 'chat-tag-btn px-3.5 py-2 min-h-[44px] rounded-full font-label-sm text-[12px] font-semibold shrink-0 bg-[#000B7F] text-[#FFFFFF]';
-            btnEl.setAttribute('aria-selected', 'true');
-            renderChat();
-        };
-
-        document.getElementById('communityChatForm')?.addEventListener('submit', function (e) {
-            e.preventDefault();
-            const input = document.getElementById('chatMessageInput');
-            const tag = document.getElementById('chatRoleTag')?.value || 'Proyek & Lomba';
-            const text = (input?.value || '').trim();
-            if (!text) return;
-
-            const now = new Date();
-            const time = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
-            messages.unshift({ id: 'm-' + Date.now(), handle: currentHandle, tag, text, time, likes: 0, liked: false, replies: [] });
-            saveMessages();
-            if (input) input.value = '';
-            renderChat();
+    function filterChatTag(tag, btnEl) {
+        document.querySelectorAll('.chat-tag-btn').forEach(b => {
+            b.className = 'chat-tag-btn px-3.5 py-2 min-h-[44px] rounded-full font-label-sm text-[12px] font-semibold shrink-0 bg-[#EDF0FD] text-[#000B7F] hover:bg-[#C2CDFF]';
+            b.setAttribute('aria-selected', 'false');
         });
+        btnEl.className = 'chat-tag-btn px-3.5 py-2 min-h-[44px] rounded-full font-label-sm text-[12px] font-semibold shrink-0 bg-[#000B7F] text-[#FFFFFF]';
+        btnEl.setAttribute('aria-selected', 'true');
 
-        document.addEventListener('keydown', e => {
-            if (e.key === 'Escape') toggleCreateTeamModal(false);
+        let visible = 0;
+        document.querySelectorAll('.chat-msg-item').forEach(el => {
+            const match = tag === 'Semua' || el.getAttribute('data-tag') === tag;
+            el.classList.toggle('hidden', !match);
+            if (match) visible++;
         });
+        const emptyEl = document.getElementById('emptyChatFilter');
+        if (emptyEl) emptyEl.classList.toggle('hidden', visible > 0);
+    }
 
-        renderChat();
-    })();
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') toggleCreateTeamModal(false);
+    });
 </script>
 @endsection
