@@ -288,6 +288,19 @@
                                 </div>
                             </div>
 
+                            <div style="display:flex; gap:8px">
+                                <select id="verifierScope" aria-label="Tingkat kegiatan" class="p-space-sm rounded-xl bg-surface-container-lowest font-body-sm text-body-sm shadow-sm" style="flex:1">
+                                    <option value="kampus">Kampus</option>
+                                    <option value="nasional">Nasional</option>
+                                    <option value="internasional">Internasional</option>
+                                </select>
+                                <select id="verifierRank" aria-label="Prestasi" class="p-space-sm rounded-xl bg-surface-container-lowest font-body-sm text-body-sm shadow-sm" style="flex:1">
+                                    <option value="peserta">Peserta</option>
+                                    <option value="finalis">Finalis</option>
+                                    <option value="juara">Juara</option>
+                                </select>
+                            </div>
+
                             <div class="flex flex-col gap-1.5">
                                 <label class="font-label-sm text-label-sm text-on-surface font-bold flex items-center justify-between" for="verifierNotes">
                                     <span>Catatan Evaluasi Verifikator</span>
@@ -351,6 +364,8 @@
 
         function loadReviewInspector(id) {
             activeInspectedId = id;
+            document.getElementById('verifierScope').value = 'kampus';
+            document.getElementById('verifierRank').value = 'peserta';
             const card = document.getElementById('row-item-' + id);
             if (!card) return;
 
@@ -380,7 +395,9 @@
                     },
                     body: JSON.stringify({
                         status: status,
-                        notes: notesVal || undefined
+                        notes: notesVal || undefined,
+                        scope: id === activeInspectedId ? document.getElementById('verifierScope').value : 'kampus',
+                        rank: id === activeInspectedId ? document.getElementById('verifierRank').value : 'peserta'
                     })
                 });
                 const data = await res.json();
@@ -395,7 +412,7 @@
                     if (activeInspectedId === id) {
                         document.getElementById('sandboxStatusPill').innerText = status;
                     }
-                    triggerToast('Status pengajuan ' + data.student_name + ' diperbarui ke ' + status + '!');
+                    triggerToast('Status pengajuan ' + data.student_name + ' diperbarui ke ' + status + (data.awarded_xp ? ' (+' + data.awarded_xp + ' XP)' : '') + '!');
                 }
             } catch (err) {
                 triggerToast('Gagal menghubungi server.');

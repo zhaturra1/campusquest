@@ -22,7 +22,10 @@ class AdminValidationController extends Controller
         $pendingCount = $submissions->where('status', 'Menunggu')->count();
         $approvedCount = $submissions->where('status', 'Disetujui')->count();
         $rejectedCount = $submissions->where('status', 'Ditolak')->count();
-        $totalDistributedXp = $submissions->where('status', 'Disetujui')->sum(fn ($s) => $s->mission->xp_reward ?? 0);
+
+        $awarded = \App\Models\XpHistory::where('source_type', 'submission')->pluck('amount', 'source_id');
+        $totalDistributedXp = $submissions->where('status', 'Disetujui')
+            ->sum(fn ($s) => $awarded[$s->id] ?? $s->mission->xp_reward ?? 0);
 
         return view('admin.submissions', compact(
             'submissions',
@@ -40,6 +43,8 @@ class AdminValidationController extends Controller
             'status' => 'required|in:Disetujui,Ditolak',
             'notes' => 'nullable|string|max:500',
             'admin_notes' => 'nullable|string|max:500',
+            'scope' => 'nullable|in:kampus,nasional,internasional',
+            'rank' => 'nullable|in:peserta,finalis,juara',
         ]);
 
         $adminNote = trim((string) ($validated['admin_notes'] ?? $validated['notes'] ?? ''));
@@ -57,7 +62,7 @@ class AdminValidationController extends Controller
         $awardedXp = 0;
 
         if ($student && $validated['status'] === 'Disetujui' && $previousStatus !== 'Disetujui') {
-            $awardedXp = $gamification->award($student, $submission->mission, 'submission', $submission->id);
+            $awardedXp = $gamification->award($student, $submission->mission, 'submission', $submission->id, $validated['scope'] ?? 'kampus', $validated['rank'] ?? 'peserta');
 
             if ($awardedXp > 0) {
                 foreach ($student->teams()->get() as $team) {
